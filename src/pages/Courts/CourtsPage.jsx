@@ -12,6 +12,7 @@ import toast from "react-hot-toast";
 import useAuth from "../../hooks/useAuth";
 import useAxios from "../../hooks/useAxios";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
+import PageHeader from "../../components/shared/PageHeader";
 import badmintonPhoto from "../../assets/badminton.jpg";
 import tennisPhoto from "../../assets/tennis2.jpg";
 import basketballPhoto from "../../assets/basketball.jpg";
@@ -212,25 +213,22 @@ const CourtsPage = () => {
   const totalPrice = unitPrice * slots.length;
 
   return (
-    <section className="min-h-screen bg-base-100 pt-24 pb-20">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
-        {/* Compact Editorial Header */}
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-base-content">
-              Find and reserve a court
-            </h1>
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-accent text-accent-content text-xs font-semibold tabular-nums">
-              {filteredCourts.length}{" "}
-              {filteredCourts.length === 1 ? "court" : "courts"} available
-            </span>
-          </div>
-          <p className="text-sm sm:text-base text-ink-muted max-w-2xl">
-            Browse curated indoor and outdoor courts with live hourly
-            availability.
-          </p>
-        </div>
+    <section className="min-h-screen bg-base-100 pb-20">
+      <PageHeader
+        badge="Courts"
+        title="Find and reserve"
+        accentTitle="your next court"
+        subtitle="Browse curated indoor and outdoor courts with live hourly availability."
+        image={badmintonPhoto}
+        meta={
+          <span className="inline-flex items-center px-3 py-1 rounded-full bg-accent text-accent-content text-xs font-semibold tabular-nums">
+            {filteredCourts.length}{" "}
+            {filteredCourts.length === 1 ? "court" : "courts"} available
+          </span>
+        }
+      />
 
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-10 space-y-8">
         {/* Single-Row Filter Toolbar */}
         <div className="flex flex-col lg:flex-row lg:items-center gap-3">
           <label className="relative w-full lg:max-w-xs shrink-0">

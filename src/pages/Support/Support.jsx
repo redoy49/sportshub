@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { ChevronDown, Mail, Phone, Clock, Send, Search } from "lucide-react";
 import toast from "react-hot-toast";
-import SectionTitle from "../../components/shared/SectionTitle";
+import PageHeader from "../../components/shared/PageHeader";
+import tennisHeaderPhoto from "../../assets/tennis2.jpg";
 
 const FAQ_DATA = [
   {
@@ -56,20 +57,23 @@ const SupportFAQ = () => {
   };
 
   return (
-    <section className="pt-28 pb-20 bg-base-100">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <SectionTitle
-              title="Support & frequently asked questions"
-              subtitle="Clear answers about bookings, approvals, coupons, and club hours."
-            />
-            <span className="inline-flex items-center px-3 py-1 rounded-full bg-accent text-accent-content text-xs font-semibold tabular-nums">
-              {filteredFaqs.length}{" "}
-              {filteredFaqs.length === 1 ? "answer" : "answers"}
-            </span>
-          </div>
+    <section className="pb-20 bg-base-100">
+      <PageHeader
+        badge="Support"
+        title="Questions answered"
+        accentTitle="from the club desk"
+        subtitle="Clear answers about court bookings, approvals, promo codes, and club hours."
+        image={tennisHeaderPhoto}
+        meta={
+          <span className="inline-flex items-center px-3 py-1 rounded-full bg-accent text-accent-content text-xs font-semibold tabular-nums">
+            {filteredFaqs.length}{" "}
+            {filteredFaqs.length === 1 ? "answer" : "answers"}
+          </span>
+        }
+      />
 
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-10 space-y-8">
+        <div className="space-y-4">
           <label className="relative block max-w-md">
             <span className="sr-only">Search FAQs</span>
             <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
