@@ -120,7 +120,7 @@ const DashboardLayout = () => {
               className={navLinkClass}
             >
               <Home className="w-4 h-4 shrink-0" />
-              Overview
+              Dashboard
             </NavLink>
 
             {!roleLoading && role === "user" && (
