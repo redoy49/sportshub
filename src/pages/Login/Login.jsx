@@ -22,8 +22,14 @@ const Login = () => {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm();
+
+  const fillDemoAdmin = () => {
+    setValue("email", "sportshub@gmail.com", { shouldValidate: true });
+    setValue("password", "admin27", { shouldValidate: true });
+  };
 
   const onSubmit = async (data) => {
     try {
@@ -159,6 +165,20 @@ const Login = () => {
             >
               {isSubmitting ? "Signing in..." : "Sign in"}
             </button>
+
+            <div className="pt-2 flex items-center justify-between gap-2 text-xs text-ink-muted">
+              <span className="truncate">
+                Portfolio demo admin:{" "}
+                <strong className="text-base-content">sportshub@gmail.com</strong>
+              </span>
+              <button
+                type="button"
+                onClick={fillDemoAdmin}
+                className="px-3 py-1 rounded-full border border-base-300 bg-base-100 hover:bg-club-100 hover:border-club-200 hover:text-primary font-semibold transition cursor-pointer shrink-0"
+              >
+                Auto-fill
+              </button>
+            </div>
           </form>
         </div>
 

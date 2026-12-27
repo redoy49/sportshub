@@ -6,7 +6,7 @@ The backend API lives in a separate repo: [sportshub-server](https://github.com/
 
 Live site: https://athletohub.web.app/
 
-Demo admin account: `sportshub@gmail.com` / `sportshub`
+Demo admin account: `sportshub@gmail.com` / `admin27`
 
 ## How booking works
 
