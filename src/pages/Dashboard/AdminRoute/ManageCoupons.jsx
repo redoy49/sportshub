@@ -34,6 +34,7 @@ const ManageCoupons = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["coupons"] });
+      queryClient.invalidateQueries({ queryKey: ["public-coupons"] });
       Swal.fire(
         "Success",
         `Coupon ${editingCoupon ? "updated" : "added"} successfully.`,
@@ -50,6 +51,7 @@ const ManageCoupons = () => {
     onSuccess: (_res, id) => {
       setSelectedIds((prev) => prev.filter((item) => item !== id));
       queryClient.invalidateQueries({ queryKey: ["coupons"] });
+      queryClient.invalidateQueries({ queryKey: ["public-coupons"] });
       Swal.fire("Deleted", "Coupon deleted successfully.", "success");
     },
     onError: () => toast.error("Failed to delete coupon"),
@@ -130,6 +132,7 @@ const ManageCoupons = () => {
     setSelectedIds([]);
     setIsBulkBusy(false);
     queryClient.invalidateQueries({ queryKey: ["coupons"] });
+    queryClient.invalidateQueries({ queryKey: ["public-coupons"] });
 
     if (failed === 0) {
       toast.success(`${succeeded} coupon${succeeded === 1 ? "" : "s"} deleted`);

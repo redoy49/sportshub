@@ -52,6 +52,9 @@ const ManageBookingsApproval = () => {
         showConfirmButton: false,
       });
       queryClient.invalidateQueries({ queryKey: ["pending-bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["approved-bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["members"] });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
     },
     onError: () => toast.error("Failed to approve booking"),
   });
@@ -68,6 +71,7 @@ const ManageBookingsApproval = () => {
         showConfirmButton: false,
       });
       queryClient.invalidateQueries({ queryKey: ["pending-bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["approved-bookings"] });
     },
     onError: () => toast.error("Failed to reject booking"),
   });
@@ -125,6 +129,9 @@ const ManageBookingsApproval = () => {
     setSelectedIds([]);
     setIsBulkBusy(false);
     queryClient.invalidateQueries({ queryKey: ["pending-bookings"] });
+    queryClient.invalidateQueries({ queryKey: ["approved-bookings"] });
+    queryClient.invalidateQueries({ queryKey: ["members"] });
+    queryClient.invalidateQueries({ queryKey: ["users"] });
 
     if (failed === 0) {
       toast.success(`${succeeded} booking${succeeded === 1 ? "" : "s"} ${label}d`);
