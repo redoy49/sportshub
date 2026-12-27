@@ -8,7 +8,7 @@ import LoadingSpinner from "../../../components/LoadingSpinner";
 import fallbackPhoto from "../../../assets/squash.webp";
 import { formatCurrency } from "../../../utils/formatters";
 
-const EMPTY_FORM = { name: "", type: "", price: "", image: "" };
+const EMPTY_FORM = { name: "", type: "", price: "", image: "", slots: "" };
 
 const ManageCourts = () => {
   const axiosInstance = useAxiosSecure();
@@ -59,6 +59,9 @@ const ManageCourts = () => {
       type: court.type || "",
       price: court.price ?? "",
       image: court.image || "",
+      slots: Array.isArray(court.availableSlots)
+        ? court.availableSlots.join(", ")
+        : "",
     });
     setIsOpen(true);
     setTimeout(() => dialogRef.current?.showModal(), 0);
@@ -88,11 +91,16 @@ const ManageCourts = () => {
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
+    const availableSlots = formData.slots
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
     const payload = {
       name: formData.name.trim(),
       type: formData.type.trim(),
       price: parseFloat(formData.price),
       image: formData.image.trim(),
+      ...(availableSlots.length > 0 ? { availableSlots } : {}),
     };
 
     try {
@@ -188,6 +196,7 @@ const ManageCourts = () => {
                 <th>Image</th>
                 <th>Name</th>
                 <th>Type</th>
+                <th>Slots</th>
                 <th>Price / hr</th>
                 <th className="text-center">Actions</th>
               </tr>
@@ -213,6 +222,18 @@ const ManageCourts = () => {
                     <span className="px-2.5 py-1 rounded-full bg-base-200 text-xs font-medium text-base-content/80 whitespace-nowrap">
                       {court.type || "—"}
                     </span>
+                  </td>
+                  <td>
+                    {court.availableSlots?.length ? (
+                      <span className="px-2.5 py-1 rounded-full bg-club-100 text-primary text-xs font-semibold tabular-nums whitespace-nowrap">
+                        {court.availableSlots.length}{" "}
+                        {court.availableSlots.length === 1 ? "slot" : "slots"}
+                      </span>
+                    ) : (
+                      <span className="px-2.5 py-1 rounded-full bg-base-200 text-ink-muted text-xs font-medium whitespace-nowrap">
+                        No slots
+                      </span>
+                    )}
                   </td>
                   <td className="text-primary font-semibold tabular-nums whitespace-nowrap">
                     {formatCurrency(court.price)}
@@ -253,12 +274,12 @@ const ManageCourts = () => {
         >
           <div className="modal-box max-w-md rounded-2xl bg-base-100 border border-base-300 p-6">
             <div className="flex items-center justify-between mb-5">
-              <h1
+              <h2
                 id="court-modal-title"
                 className="font-display text-xl font-bold text-base-content"
               >
                 {editCourt ? "Update court" : "Add new court"}
-              </h1>
+              </h2>
               <button
                 type="button"
                 aria-label="Close modal"
@@ -302,6 +323,13 @@ const ManageCourts = () => {
                 value={formData.image}
                 required
                 onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                className="w-full h-11 px-3.5 rounded-xl border border-base-300 bg-white text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+              <input
+                type="text"
+                placeholder="Slots (comma separated, e.g. 08:00 AM, 09:00 AM)"
+                value={formData.slots}
+                onChange={(e) => setFormData({ ...formData, slots: e.target.value })}
                 className="w-full h-11 px-3.5 rounded-xl border border-base-300 bg-white text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
 
