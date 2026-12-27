@@ -632,23 +632,24 @@ const CourtsPage = () => {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2.5 shrink-0">
+                <div className="flex items-center gap-3 shrink-0">
                   <button
                     type="button"
                     onClick={() => {
                       setBookingDate(getTodayISO());
                       setSlots([]);
                     }}
-                    className="h-10 px-5 rounded-full border border-base-300 bg-white text-sm font-semibold text-base-content hover:border-primary/50 hover:text-primary transition cursor-pointer"
+                    className="h-10 px-3 rounded-full text-sm font-medium text-ink-muted hover:text-base-content hover:bg-base-200 transition cursor-pointer"
                   >
                     Reset
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting || slots.length === 0}
-                    className="h-10 px-6 rounded-full club-btn-primary text-sm font-semibold cursor-pointer disabled:opacity-50"
+                    className="h-10 px-6 rounded-full club-btn-primary text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     {isSubmitting ? "Sending..." : "Confirm"}
+                    {!isSubmitting && <ArrowRight className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
