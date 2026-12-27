@@ -13,6 +13,7 @@ import useAxios from "../../../hooks/useAxios";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import useAnnouncements from "../../../hooks/useAnnouncements";
 import LoadingSpinner from "../../../components/LoadingSpinner";
+import AccountSettingsCard from "../../../components/shared/AccountSettingsCard";
 import fallbackImage from "../../../assets/profileFallback.png";
 import fallbackCourt from "../../../assets/squash.webp";
 import {
@@ -243,36 +244,8 @@ const UserProfile = () => {
       )}
 
       <div className="grid lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-7 club-card p-6">
-          <h2 className="font-display text-lg font-semibold text-base-content mb-4">
-            Account information
-          </h2>
-          <dl className="grid sm:grid-cols-2 gap-4 text-sm">
-            <div>
-              <dt className="text-xs text-ink-muted">Full name</dt>
-              <dd className="font-medium text-base-content mt-0.5 break-words">
-                {userData.name || "—"}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-ink-muted">Email</dt>
-              <dd className="font-medium text-base-content mt-0.5 break-all">
-                {userData.email || "—"}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-ink-muted">Role</dt>
-              <dd className="font-medium text-base-content mt-0.5 capitalize">
-                {userData.role || "user"}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-ink-muted">Membership note</dt>
-              <dd className="text-ink-muted mt-0.5">
-                Upgrade automatically once an admin approves your first booking.
-              </dd>
-            </div>
-          </dl>
+        <div className="lg:col-span-7">
+          <AccountSettingsCard initialName={userData.name} />
         </div>
 
         <div className="lg:col-span-5 club-card p-6 flex flex-col justify-between gap-4">
