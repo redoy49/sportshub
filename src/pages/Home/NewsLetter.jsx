@@ -45,7 +45,7 @@ const NewsletterSection = () => {
 
             <button
               type="submit"
-              className="h-12 inline-flex items-center justify-center gap-2 px-6 rounded-xl bg-accent text-accent-content text-sm font-semibold hover:brightness-95 transition shrink-0 cursor-pointer"
+              className="h-12 inline-flex items-center justify-center gap-2 px-6 rounded-xl club-btn-primary text-sm font-semibold shrink-0 cursor-pointer"
             >
               Subscribe
               <ArrowRight className="w-4 h-4" />

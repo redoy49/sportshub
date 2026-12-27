@@ -272,14 +272,14 @@ const CourtsPage = () => {
                     onClick={() => updateParams({ type: label, page: 1 })}
                     className={`h-9 px-3.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer inline-flex items-center gap-1.5 ${
                       active
-                        ? "bg-neutral text-white border-neutral shadow-xs"
+                        ? "bg-primary text-white border-primary shadow-xs"
                         : "bg-white text-base-content/80 border-base-300 hover:border-primary/50"
                     }`}
                   >
                     <span>{label}</span>
                     <span
                       className={`text-[11px] tabular-nums ${
-                        active ? "text-accent" : "text-ink-muted"
+                        active ? "text-white/85" : "text-ink-muted"
                       }`}
                     >
                       ({count})
