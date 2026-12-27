@@ -11,7 +11,6 @@ import {
   Plus,
   Tag,
   Megaphone,
-  Trophy,
 } from "lucide-react";
 import useAuth from "../../../hooks/useAuth";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
@@ -91,19 +90,6 @@ const AdminProfile = () => {
       barClass: "bg-warning",
     },
   ];
-
-  // Top booked court / sport
-  const courtCounts = new Map();
-  for (const b of safeBookings) {
-    const key = b.courtName || "Court";
-    courtCounts.set(key, (courtCounts.get(key) || 0) + 1);
-  }
-  const topCourtEntry = Array.from(courtCounts.entries()).sort(
-    (a, b) => b[1] - a[1]
-  )[0];
-  const topCourtPct = topCourtEntry
-    ? Math.round((topCourtEntry[1] / statusBase) * 100)
-    : 0;
 
   const quickActions = [
     {
@@ -250,7 +236,7 @@ const AdminProfile = () => {
           <RevenueChart bookings={safeBookings} />
         </div>
 
-        <div className="lg:col-span-4 club-card p-5 sm:p-6 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-4 club-card p-5 sm:p-6 flex flex-col justify-center">
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-display text-lg font-semibold text-base-content">
@@ -282,25 +268,6 @@ const AdminProfile = () => {
               ))}
             </div>
           </div>
-
-          {topCourtEntry && (
-            <div className="pt-4 border-t border-base-200 flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-club-100 border border-club-200 flex items-center justify-center shrink-0">
-                <Trophy className="w-4 h-4 text-primary" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-medium text-ink-muted">
-                  Most booked
-                </p>
-                <p className="text-sm font-semibold text-base-content truncate">
-                  {topCourtEntry[0]}{" "}
-                  <span className="text-xs font-medium text-primary tabular-nums">
-                    ({topCourtPct}%)
-                  </span>
-                </p>
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
