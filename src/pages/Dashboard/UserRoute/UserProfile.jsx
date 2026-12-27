@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Megaphone,
   CheckCircle2,
+  Star,
 } from "lucide-react";
 import useAuth from "../../../hooks/useAuth";
 import useAxios from "../../../hooks/useAxios";
@@ -55,7 +56,22 @@ const UserProfile = () => {
 
   const pendingCount = Array.isArray(pending) ? pending.length : 0;
   const latestNotice = Array.isArray(announcements) ? announcements[0] : null;
-  const quickCourts = courts.slice(0, 3);
+  // Pick diverse sports first (one per type) instead of 3 of the same sport
+  const seenTypes = new Set();
+  const quickCourts = [];
+  for (const c of courts) {
+    if (!seenTypes.has(c.type)) {
+      seenTypes.add(c.type);
+      quickCourts.push(c);
+    }
+    if (quickCourts.length === 3) break;
+  }
+  if (quickCourts.length < 3) {
+    for (const c of courts) {
+      if (!quickCourts.includes(c)) quickCourts.push(c);
+      if (quickCourts.length === 3) break;
+    }
+  }
 
   const steps = [
     { label: "Request sent", done: pendingCount > 0 },
@@ -202,16 +218,22 @@ const UserProfile = () => {
 
       {/* Quick Pick Courts */}
       {quickCourts.length > 0 && (
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-bold text-base-content">
-              Popular courts
-            </h2>
+            <div>
+              <h2 className="font-display text-lg font-bold text-base-content">
+                Popular courts
+              </h2>
+              <p className="text-xs text-ink-muted">
+                Top picks across different sports — tap any card to book.
+              </p>
+            </div>
             <Link
               to="/courts"
-              className="text-xs font-semibold text-primary hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline shrink-0"
             >
               View all courts
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -219,25 +241,60 @@ const UserProfile = () => {
               <Link
                 key={court._id}
                 to={`/courts?type=${encodeURIComponent(court.type || "")}`}
-                className="group club-card club-card-interactive p-3.5 flex items-center gap-3.5 min-w-0"
+                className="group club-card club-card-interactive overflow-hidden flex flex-col min-w-0 p-0"
               >
-                <img
-                  src={court.image || fallbackCourt}
-                  alt={court.name || court.type}
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = fallbackCourt;
-                  }}
-                  className="w-16 h-16 rounded-xl object-cover border border-base-300 shrink-0"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-base-content truncate group-hover:text-primary transition">
-                    {court.name || court.type}
-                  </p>
-                  <p className="text-xs text-ink-muted">{court.type}</p>
-                  <p className="text-xs font-semibold text-primary tabular-nums mt-0.5">
-                    {formatCurrency(court.price)} / hr
-                  </p>
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-base-200">
+                  <img
+                    src={court.image || fallbackCourt}
+                    alt={court.name || court.type}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = fallbackCourt;
+                    }}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+                  <span className="absolute top-3 left-3 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/95 text-base-content shadow-xs backdrop-blur-xs">
+                    {court.type}
+                  </span>
+                  {court.rating && (
+                    <span className="absolute top-3 right-3 inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-full bg-[#0f172a]/80 text-white backdrop-blur-xs tabular-nums">
+                      <Star className="w-3 h-3 fill-[#DFF2B0] text-[#DFF2B0]" />
+                      {Number(court.rating).toFixed(1)}
+                    </span>
+                  )}
+                </div>
+
+                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="font-display text-base font-bold text-base-content truncate group-hover:text-primary transition">
+                      {court.name || court.type}
+                    </h3>
+                    <p className="text-xs text-ink-muted truncate mt-0.5">
+                      {[
+                        court.indoor === true
+                          ? "Indoor"
+                          : court.indoor === false
+                            ? "Outdoor"
+                            : null,
+                        court.surface,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ") || "Hourly court booking"}
+                    </p>
+                  </div>
+
+                  <div className="pt-3 border-t border-base-200 flex items-center justify-between gap-2">
+                    <p className="text-xs text-ink-muted">
+                      <span className="font-display text-lg font-bold text-primary tabular-nums">
+                        {formatCurrency(court.price)}
+                      </span>{" "}
+                      / hr
+                    </p>
+                    <span className="w-8 h-8 rounded-full bg-club-100 text-primary flex items-center justify-center transition-colors group-hover:bg-primary group-hover:text-white shrink-0">
+                      <ArrowRight className="w-4 h-4" />
+                    </span>
+                  </div>
                 </div>
               </Link>
             ))}
