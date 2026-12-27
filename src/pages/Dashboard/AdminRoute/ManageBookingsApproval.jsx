@@ -5,6 +5,7 @@ import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import LoadingSpinner from "../../../components/LoadingSpinner";
+import BulkActionBar from "../../../components/shared/BulkActionBar";
 import fallbackImage from "../../../assets/profileFallback.png";
 import { formatCurrency, formatDate } from "../../../utils/formatters";
 
@@ -12,6 +13,8 @@ const ManageBookingsApproval = () => {
   const axiosSecure = useAxiosSecure();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [isBulkBusy, setIsBulkBusy] = useState(false);
 
   const { data: bookings = [], isLoading } = useQuery({
     queryKey: ["pending-bookings"],
@@ -39,7 +42,8 @@ const ManageBookingsApproval = () => {
 
   const approveBooking = useMutation({
     mutationFn: async (id) => axiosSecure.patch(`/bookings/approve/${id}`),
-    onSuccess: () => {
+    onSuccess: (_res, id) => {
+      setSelectedIds((prev) => prev.filter((item) => item !== id));
       Swal.fire({
         icon: "success",
         title: "Approved",
@@ -54,7 +58,8 @@ const ManageBookingsApproval = () => {
 
   const rejectBooking = useMutation({
     mutationFn: async (id) => axiosSecure.patch(`/bookings/reject/${id}`),
-    onSuccess: () => {
+    onSuccess: (_res, id) => {
+      setSelectedIds((prev) => prev.filter((item) => item !== id));
       Swal.fire({
         icon: "success",
         title: "Rejected",
@@ -69,7 +74,8 @@ const ManageBookingsApproval = () => {
 
   if (isLoading) return <LoadingSpinner inline />;
 
-  const isBusy = approveBooking.isPending || rejectBooking.isPending;
+  const isBusy =
+    approveBooking.isPending || rejectBooking.isPending || isBulkBusy;
   const q = search.trim().toLowerCase();
   const filteredBookings = bookings.filter((booking) => {
     const player = userMap.get((booking.userEmail || "").toLowerCase());
@@ -80,8 +86,55 @@ const ManageBookingsApproval = () => {
       .includes(q);
   });
 
+  const visibleIds = filteredBookings.map((b) => b._id);
+  const allVisibleSelected =
+    visibleIds.length > 0 &&
+    visibleIds.every((id) => selectedIds.includes(id));
+
+  const toggleAll = () => {
+    setSelectedIds(allVisibleSelected ? [] : visibleIds);
+  };
+
+  const toggleOne = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const runBulkAction = async (action) => {
+    const label = action === "approve" ? "approve" : "reject";
+    const result = await Swal.fire({
+      title: `${label === "approve" ? "Approve" : "Reject"} ${selectedIds.length} bookings?`,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: label === "approve" ? "#4f8a4f" : "#bf3b2e",
+      cancelButtonColor: "#526056",
+      confirmButtonText: `Yes, ${label} all`,
+    });
+    if (!result.isConfirmed) return;
+
+    setIsBulkBusy(true);
+    const endpoint =
+      action === "approve" ? "/bookings/approve/" : "/bookings/reject/";
+    const settled = await Promise.allSettled(
+      selectedIds.map((id) => axiosSecure.patch(`${endpoint}${id}`))
+    );
+    const succeeded = settled.filter((r) => r.status === "fulfilled").length;
+    const failed = settled.length - succeeded;
+
+    setSelectedIds([]);
+    setIsBulkBusy(false);
+    queryClient.invalidateQueries({ queryKey: ["pending-bookings"] });
+
+    if (failed === 0) {
+      toast.success(`${succeeded} booking${succeeded === 1 ? "" : "s"} ${label}d`);
+    } else {
+      toast.error(`${succeeded} ${label}d, ${failed} failed`);
+    }
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold text-base-content">
@@ -106,6 +159,30 @@ const ManageBookingsApproval = () => {
         </label>
       </div>
 
+      <BulkActionBar
+        count={selectedIds.length}
+        onClear={() => setSelectedIds([])}
+      >
+        <button
+          type="button"
+          disabled={isBusy}
+          onClick={() => runBulkAction("approve")}
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-full club-btn-primary cursor-pointer disabled:opacity-50"
+        >
+          <Check className="w-3.5 h-3.5" />
+          Approve selected
+        </button>
+        <button
+          type="button"
+          disabled={isBusy}
+          onClick={() => runBulkAction("reject")}
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-full border border-base-300 bg-white text-error hover:bg-error/10 cursor-pointer disabled:opacity-50"
+        >
+          <X className="w-3.5 h-3.5" />
+          Reject selected
+        </button>
+      </BulkActionBar>
+
       {filteredBookings.length === 0 ? (
         <div className="club-card p-10 text-center text-sm text-ink-muted">
           {bookings.length === 0
@@ -122,6 +199,15 @@ const ManageBookingsApproval = () => {
           <table className="table w-full">
             <thead className="bg-base-200/80 text-base-content/80 text-xs uppercase tracking-wide sticky top-0 z-10">
               <tr>
+                <th className="w-10">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all pending bookings"
+                    checked={allVisibleSelected}
+                    onChange={toggleAll}
+                    className="checkbox checkbox-sm checkbox-primary"
+                  />
+                </th>
                 <th>#</th>
                 <th>Player</th>
                 <th>Court</th>
@@ -136,11 +222,23 @@ const ManageBookingsApproval = () => {
                 const player = userMap.get(
                   (booking.userEmail || "").toLowerCase()
                 );
+                const checked = selectedIds.includes(booking._id);
                 return (
                   <tr
                     key={booking._id}
-                    className="hover:bg-club-50/70 transition-colors"
+                    className={`transition-colors ${
+                      checked ? "bg-club-100/50" : "hover:bg-club-50/70"
+                    }`}
                   >
+                    <td>
+                      <input
+                        type="checkbox"
+                        aria-label={`Select booking for ${booking.courtName || booking.userEmail}`}
+                        checked={checked}
+                        onChange={() => toggleOne(booking._id)}
+                        className="checkbox checkbox-sm checkbox-primary"
+                      />
+                    </td>
                     <td className="text-ink-muted tabular-nums">{index + 1}</td>
                     <td className="min-w-[220px]">
                       <div className="flex items-center gap-3">
