@@ -133,23 +133,25 @@ const BlogDetails = () => {
 
           {/* Sticky Right Sidebar */}
           <aside className="lg:sticky lg:top-24 space-y-5">
-            {/* Dark Book CTA Card */}
-            <div className="rounded-3xl bg-[#0f172a] text-white p-6 space-y-4 relative overflow-hidden">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-12 -top-12 w-44 h-44 rounded-full bg-[#4f8a4f]/30 blur-3xl"
-              />
-              <div className="relative z-10 space-y-2">
-                <h2 className="font-display text-xl font-bold leading-snug">
+            {/* Soft Pine Book CTA Card */}
+            <div
+              className="rounded-3xl border border-club-200 p-6 space-y-4 shadow-xs"
+              style={{
+                backgroundImage:
+                  "linear-gradient(155deg, #ffffff 0%, #eef6e8 100%)",
+              }}
+            >
+              <div className="space-y-2">
+                <h2 className="font-display text-xl font-bold leading-snug text-base-content">
                   Ready to play your next match?
                 </h2>
-                <p className="text-sm text-gray-300 leading-relaxed">
+                <p className="text-sm text-ink-muted leading-relaxed">
                   Browse live badminton, tennis, basketball, and squash court slots.
                 </p>
               </div>
               <Link
                 to="/courts"
-                className="relative z-10 w-full inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold club-btn-primary"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold club-btn-primary"
               >
                 Book a court
                 <ArrowRight className="w-4 h-4" />
