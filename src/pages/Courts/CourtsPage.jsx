@@ -553,9 +553,20 @@ const CourtsPage = () => {
                     <span className="text-sm font-semibold text-base-content">
                       Pick a time
                     </span>
-                    <span className="text-xs text-ink-muted tabular-nums">
-                      {slots.length} selected
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-ink-muted tabular-nums">
+                        {slots.length} selected
+                      </span>
+                      {slots.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setSlots([])}
+                          className="text-xs font-medium text-error hover:underline cursor-pointer"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {selectedCourt.availableSlots?.length ? (
