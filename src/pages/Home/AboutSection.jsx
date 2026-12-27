@@ -27,11 +27,14 @@ const AboutSection = () => {
               className="w-full h-full object-cover"
               loading="lazy"
             />
+            <span className="absolute top-4 left-4 bg-white/85 backdrop-blur-md text-base-content border border-white/60 px-3 py-1 text-xs rounded-full font-medium shadow-xs">
+              Indoor &amp; outdoor venues
+            </span>
             <div
               className="absolute inset-x-0 bottom-0 p-6 text-white"
               style={{
                 backgroundImage:
-                  "linear-gradient(to top, rgb(16 25 19 / 0.85) 0%, transparent 100%)",
+                  "linear-gradient(to top, rgb(15 23 42 / 0.85) 0%, transparent 100%)",
               }}
             >
               <p className="font-display text-xl font-semibold">

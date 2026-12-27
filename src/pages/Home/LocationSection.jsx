@@ -43,9 +43,15 @@ const LocationSection = () => {
           {/* Info Bento Card */}
           <div className="club-card p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div>
-              <h3 className="font-display text-2xl font-bold text-base-content">
-                Narsingdi Sports Club
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-display text-2xl font-bold text-base-content">
+                  Narsingdi Sports Club
+                </h3>
+                <span className="inline-flex items-center gap-1.5 bg-club-100 text-success border border-club-200 px-2.5 py-1 text-xs rounded-full font-medium">
+                  <span className="w-1.5 h-1.5 rounded-full bg-success" />
+                  Open daily
+                </span>
+              </div>
               <p className="text-sm text-ink-muted mt-2 leading-relaxed">
                 Drop in for a quick match, reserve a weekly training slot, or
                 check in with our front desk for tournament registration.

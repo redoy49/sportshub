@@ -63,7 +63,7 @@ const Navbar = () => {
             </button>
             <ul
               tabIndex={0}
-              className="menu dropdown-content mt-3 p-2 bg-base-100 border border-base-300 rounded-2xl shadow-md w-52 z-50"
+              className="menu dropdown-content mt-3 p-2 bg-base-100 border border-base-300 rounded-2xl shadow-md w-56 z-50"
             >
               {NAV_LINKS.map((item) => (
                 <li key={item.to}>
@@ -71,14 +71,18 @@ const Navbar = () => {
                     to={item.to}
                     end={item.to === "/"}
                     className={({ isActive }) =>
-                      isActive ? "bg-base-200 text-primary font-medium" : ""
+                      isActive ? "bg-accent text-accent-content font-semibold" : ""
                     }
                   >
                     {item.label}
                   </NavLink>
                 </li>
               ))}
-              {!user && (
+              {user ? (
+                <li className="mt-1 pt-1 border-t border-base-300">
+                  <Link to="/dashboard">Dashboard</Link>
+                </li>
+              ) : (
                 <li className="mt-1 pt-1 border-t border-base-300">
                   <Link to="/login">Sign in</Link>
                 </li>

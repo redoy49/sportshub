@@ -149,11 +149,15 @@ const HeroSection = () => {
                     loading={i === 0 ? "eager" : "lazy"}
                     className="w-full h-full object-cover"
                   />
+                  <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-md text-success border border-white/60 px-2.5 py-1 text-xs rounded-full font-medium shadow-xs">
+                    <span className="w-1.5 h-1.5 rounded-full bg-success" />
+                    Available today
+                  </span>
                   <div
                     className="absolute inset-x-0 bottom-0 p-5 text-white"
                     style={{
                       backgroundImage:
-                        "linear-gradient(to top, rgb(16 25 19 / 0.88) 0%, rgb(16 25 19 / 0.35) 60%, transparent 100%)",
+                        "linear-gradient(to top, rgb(15 23 42 / 0.88) 0%, rgb(15 23 42 / 0.35) 60%, transparent 100%)",
                     }}
                   >
                     <p className="font-display text-lg font-semibold leading-tight">
