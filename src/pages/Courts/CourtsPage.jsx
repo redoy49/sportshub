@@ -617,7 +617,9 @@ const CourtsPage = () => {
                       <>
                         {" · "}
                         <span className="font-semibold text-base-content tabular-nums">
-                          {slots.length} {slots.length === 1 ? "slot" : "slots"}
+                          {slots.length === 1
+                            ? slots[0]
+                            : `${slots.length} slots`}
                         </span>
                       </>
                     )}
