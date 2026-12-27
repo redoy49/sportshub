@@ -1,82 +1,114 @@
-import React from "react";
+import { useState } from "react";
+import { ArrowLeft, ArrowRight, LayoutGrid, Asterisk } from "lucide-react";
+import toast from "react-hot-toast";
+import fallbackImage from "../../assets/profileFallback.png";
+
+const SUBSCRIBER_AVATARS = [
+  "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&auto=format&fit=crop&q=60",
+  "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=60",
+  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=60",
+];
 
 const NewsletterSection = () => {
+  const [email, setEmail] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    toast.success("Subscribed! Watch your inbox for club updates.");
+    setEmail("");
+  };
+
   return (
-    <section className="relative py-24 bg-white overflow-hidden">
-      {/* background glow */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 35%, rgba(162,203,139,0.20) 0%, rgba(199,234,187,0.10) 30%, transparent 65%)",
-        }}
-      />
+    <section className="py-14 lg:py-20 bg-base-100">
+      <div className="max-w-[960px] mx-auto px-4 sm:px-6 text-center space-y-6">
+        {/* Expressive Inline-Badge Display Headline */}
+        <h2 className="font-display text-3xl sm:text-5xl lg:text-[3.5rem] font-bold text-[#0f172a] leading-[1.2] tracking-[-0.03em]">
+          <span className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+            <span>Book better</span>
+            <span
+              aria-hidden="true"
+              className="inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-[#0f172a] text-accent shadow-xs align-middle"
+            >
+              <LayoutGrid className="w-5 h-5 sm:w-6 sm:h-6" />
+            </span>
+            <em className="font-bold italic">courts</em>
+            <ArrowLeft
+              aria-hidden="true"
+              className="w-6 h-6 sm:w-8 sm:h-8 text-[#0f172a] hidden sm:inline-block"
+            />
+          </span>
 
-      <div className="relative z-10 max-w-[1600px] mx-auto px-5 lg:px-8 xl:px-[8%] text-center">
-        {/* Title */}
-        <span className="inline-block text-sm font-semibold text-[#84B179] bg-[#E8F5BD]/50 px-3 py-1 rounded-full">
-          Newsletter
-        </span>
+          <br />
 
-        <h2 className="mt-4 text-3xl sm:text-4xl font-bold text-gray-900">
-          Stay Updated with Club News
+          <span className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-2 mt-1">
+            <span>every week on</span>
+            <Asterisk
+              aria-hidden="true"
+              className="w-7 h-7 sm:w-9 sm:h-9 text-primary stroke-[2.75]"
+            />
+            <span className="inline-flex items-center px-4 sm:px-5 py-0.5 rounded-full border-2 border-[#0f172a] bg-white leading-tight shadow-xs">
+              SportsHub
+            </span>
+            <span>.</span>
+          </span>
         </h2>
 
-        <p className="mt-3 text-gray-600 max-w-xl mx-auto">
-          Subscribe to our newsletter and get updates about events,
-          announcements and promotions directly in your inbox.
+        <p className="text-sm sm:text-base text-ink-muted max-w-md mx-auto">
+          Court openings, tournament dates, and member promos — delivered
+          occasionally, zero spam.
         </p>
 
-        {/* Form */}
-        <form className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 max-w-xl mx-auto">
-          {/* Input with icon */}
-          <div className="relative w-full">
+        {/* Pill Form (consistent #4F8A4F rounded-full primary button) */}
+        <form
+          onSubmit={handleSubmit}
+          className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3 max-w-lg mx-auto"
+        >
+          <label className="w-full flex-1 min-w-0">
+            <span className="sr-only">Email address</span>
             <input
               type="email"
-              placeholder="Enter your email"
-              className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-300 focus:border-[#84B179] focus:ring-2 focus:ring-[#A2CB8B]/40 outline-none transition"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Enter your e-mail"
               required
+              className="w-full h-12 px-5 rounded-full border border-base-300 bg-white text-sm text-base-content placeholder:text-ink-muted/70 shadow-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition"
             />
+          </label>
 
-            {/* email icon */}
-            <svg
-              className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path d="M1.5 8.67v8.58a3 3 0 003 3h15a3 3 0 003-3V8.67l-8.928 5.493a3 3 0 01-3.144 0L1.5 8.67z" />
-              <path d="M22.5 6.75a3 3 0 00-3-3h-15a3 3 0 00-3 3v.158l9.714 5.978a1.5 1.5 0 001.572 0L22.5 6.908V6.75z" />
-            </svg>
-          </div>
-
-          {/* Button */}
           <button
             type="submit"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl 
-            bg-[#84B179] text-white font-semibold 
-            hover:bg-[#6F9F62] transition shadow-sm"
+            className="w-full sm:w-auto h-12 inline-flex items-center justify-center gap-2 px-7 rounded-full club-btn-primary text-sm font-semibold shrink-0 cursor-pointer"
           >
             Subscribe
-            <svg
-              className="w-4 h-4 transition group-hover:translate-x-1"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                fillRule="evenodd"
-                d="M12.97 3.97a.75.75 0 011.06 0l7.5 7.5a.75.75 0 010 1.06l-7.5 7.5a.75.75 0 11-1.06-1.06l6.22-6.22H3a.75.75 0 010-1.5h16.19l-6.22-6.22a.75.75 0 010-1.06z"
-                clipRule="evenodd"
-              />
-            </svg>
+            <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
-        {/* privacy note */}
-        <p className="mt-4 text-sm text-gray-500">
-          We respect your privacy. Unsubscribe anytime.
-        </p>
+        {/* Social Proof Avatar Stack */}
+        <div className="pt-1 inline-flex items-center justify-center gap-3">
+          <div className="flex -space-x-2.5">
+            {SUBSCRIBER_AVATARS.map((src, i) => (
+              <img
+                key={src}
+                src={src}
+                alt={`Club player ${i + 1}`}
+                loading="lazy"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = fallbackImage;
+                }}
+                className="w-8 h-8 rounded-full object-cover border-2 border-base-100 shadow-xs bg-base-200"
+              />
+            ))}
+          </div>
+          <p className="text-xs sm:text-sm text-ink-muted">
+            <span className="font-semibold text-base-content tabular-nums">
+              500+
+            </span>{" "}
+            players already subscribed
+          </p>
+        </div>
       </div>
     </section>
   );

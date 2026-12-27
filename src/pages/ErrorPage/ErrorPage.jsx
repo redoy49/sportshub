@@ -1,95 +1,46 @@
-import React from "react";
 import { Link } from "react-router";
+import { ArrowLeft } from "lucide-react";
 import errorSvg from "../../assets/404sportshub.svg";
 
 const ErrorPage = () => {
   return (
     <section
-      className="min-h-screen flex justify-center items-center relative overflow-hidden px-6"
+      className="min-h-screen flex items-center justify-center px-4 py-16"
       style={{
-        background:
-          "linear-gradient(135deg, #f0f8f3 0%, #e2f4da 50%, #d4efc5 100%)",
+        backgroundImage:
+          "linear-gradient(160deg, #fbfbf9 0%, #f1f6ec 55%, #e5f0d9 100%)",
       }}
     >
-      {/* top blur gradient */}
-      <span className="absolute top-0">
-        <svg
-          width="1222"
-          height="283"
-          viewBox="0 0 1222 283"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <g opacity="0.7" filter="url(#filter0)">
-            <circle cx="772" cy="-167.171" r="250" fill="#22c55e" />
-          </g>
-          <g opacity="0.4" filter="url(#filter1)">
-            <circle cx="450" cy="-167.171" r="250" fill="#86efac" />
-          </g>
-
-          <defs>
-            <filter
-              id="filter0"
-              x="322"
-              y="-617.171"
-              width="900"
-              height="900"
-              filterUnits="userSpaceOnUse"
-            >
-              <feGaussianBlur stdDeviation="120" />
-            </filter>
-
-            <filter
-              id="filter1"
-              x="0"
-              y="-617.171"
-              width="900"
-              height="900"
-              filterUnits="userSpaceOnUse"
-            >
-              <feGaussianBlur stdDeviation="120" />
-            </filter>
-          </defs>
-        </svg>
-      </span>
-
-      {/* content */}
-      <div className="max-w-[450px] mx-auto text-center relative z-10">
-        {/* SVG illustration */}
+      <div className="club-card max-w-lg w-full p-8 sm:p-10 text-center">
         <img
           src={errorSvg}
-          alt="404 Not Found"
-          className="mb-10 w-full max-w-[320px] mx-auto"
+          alt="Page not found illustration"
+          className="mb-8 w-full max-w-[260px] mx-auto"
         />
 
-        {/* title */}
-        <h1 className="text-4xl font-black text-gray-800 mb-2">
-          Oops! Page Not Found
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-base-content">
+          Page not found
         </h1>
 
-        {/* description */}
-        <p className="text-gray-500 text-base">
-          We’re sorry, but the page you requested could not be found.
+        <p className="mt-3 text-sm sm:text-base text-ink-muted leading-relaxed">
+          The page you tried to visit does not exist or may have moved.
         </p>
 
-        {/* button */}
-        <Link
-          to="/"
-          className="inline-flex mt-8 items-center gap-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold rounded-full py-3 px-6 transition"
-        >
-          ← Back To Home
-        </Link>
-
-        {/* small text */}
-        <p className="mt-6 text-sm text-gray-500">
-          Something broken?{" "}
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 club-btn-primary text-sm font-semibold rounded-full py-2.5 px-5"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to home
+          </Link>
           <Link
             to="/support"
-            className="text-green-600 font-medium hover:underline"
+            className="inline-flex items-center text-sm font-medium rounded-full py-2.5 px-5 border border-base-300 bg-white text-base-content hover:border-primary/50 transition"
           >
-            Contact Support
+            Contact support
           </Link>
-        </p>
+        </div>
       </div>
     </section>
   );

@@ -1,17 +1,20 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { FcGoogle } from "react-icons/fc";
-import { FaFacebookF } from "react-icons/fa";
 import { useForm } from "react-hook-form";
+import { Eye, EyeOff, ArrowLeft, CheckCircle2 } from "lucide-react";
+import toast from "react-hot-toast";
 import useAuth from "../../hooks/useAuth";
 import useAxios from "../../hooks/useAxios";
-import toast from "react-hot-toast";
+import athletedHub from "../../assets/athletesHub.png";
+import authIllustration from "../../assets/auth-illustration.svg";
 
 const Register = () => {
   const { registerUserWithEmail, updateUserDetails, loginWithGoogle } =
     useAuth();
   const navigate = useNavigate();
   const axiosInstance = useAxios();
+  const [showPassword, setShowPassword] = useState(false);
   const [isSubmittingSocial, setIsSubmittingSocial] = useState(false);
 
   const {
@@ -24,14 +27,15 @@ const Register = () => {
     try {
       await registerUserWithEmail(data.email, data.password);
       await updateUserDetails(data.fullName, null);
+      await axiosInstance.post("/users", {
+        name: data.fullName || "Unknown",
+        email: data.email,
+      });
 
-      const userData = { name: data.fullName || "Unknown", email: data.email };
-      await axiosInstance.post("/users", userData);
-
-      toast.success("Registration successful!");
+      toast.success("Account created! Please sign in.");
       navigate("/login");
     } catch (err) {
-      toast.error(err.message || "Registration failed!");
+      toast.error(err?.message || "Registration failed");
     }
   };
 
@@ -39,123 +43,174 @@ const Register = () => {
     try {
       setIsSubmittingSocial(true);
       const result = await loginWithGoogle();
-      const userData = {
+      await axiosInstance.post("/users", {
         name: result?.user?.displayName || "Unknown",
         email: result?.user?.email,
-      };
-      await axiosInstance.post("/users", userData);
-      toast.success("Google sign-in successful!");
+      });
+      toast.success("Signed in with Google");
       navigate("/");
     } catch (err) {
-      toast.error(err.message || "Google sign-in failed!");
+      toast.error(err?.message || "Google sign-in failed");
     } finally {
       setIsSubmittingSocial(false);
     }
   };
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center px-4 py-12 relative overflow-hidden"
+    <main
+      className="min-h-screen flex items-center justify-center px-4 py-10"
       style={{
-        background:
-          "linear-gradient(135deg, #f0f8f3 0%, #e2f4da 50%, #d4efc5 100%)",
+        backgroundImage:
+          "linear-gradient(155deg, #fbfbf9 0%, #f1f6ec 55%, #e5f0d9 100%)",
       }}
     >
-      {/* Optional soft gradient blobs for premium feel */}
-      <div className="absolute top-[-150px] left-[-150px] w-[400px] h-[400px] rounded-full opacity-30 bg-green-300 blur-3xl"></div>
-      <div className="absolute bottom-[-120px] right-[-120px] w-[350px] h-[350px] rounded-full opacity-25 bg-emerald-300 blur-3xl"></div>
-      <div className="absolute top-1/2 left-[10%] w-[200px] h-[200px] rounded-full opacity-20 bg-green-200 blur-2xl"></div>
+      <div className="w-full max-w-4xl grid md:grid-cols-[1.05fr_0.95fr] rounded-3xl overflow-hidden border border-base-300 shadow-sm bg-white">
+        {/* Form Pane */}
+        <div className="p-7 sm:p-10 flex flex-col justify-center">
+          <div className="flex items-center justify-between gap-4 mb-8">
+            <Link to="/" aria-label="SportsHub home">
+              <img src={athletedHub} alt="SportsHub" className="h-7 w-auto" />
+            </Link>
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-primary transition"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Home
+            </Link>
+          </div>
 
-      <div className="w-full max-w-md bg-white/90 backdrop-blur-xl p-10 rounded-3xl shadow-lg relative z-10">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-          Register Now
-        </h2>
-        <p className="text-sm text-gray-500 dark:text-gray-300 mb-6">
-          Fill the form below to create your account
-        </p>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-base-content">
+            Create your account
+          </h1>
+          <p className="text-sm text-ink-muted mt-1.5 mb-6">
+            Already have an account?{" "}
+            <Link to="/login" className="text-primary font-semibold hover:underline">
+              Sign in
+            </Link>
+          </p>
 
-        {/* Social Sign-Up Buttons */}
-        <div className="space-y-3 mb-6">
           <button
             type="button"
             onClick={handleGoogleSignIn}
             disabled={isSubmittingSocial}
-            className="bg-gray-100 cursor-pointer dark:bg-white/5 w-full h-12 justify-center hover:bg-gray-200 dark:hover:bg-white/10 dark:hover:text-white/90 transition text-gray-700 dark:text-gray-400 font-normal text-sm rounded-full flex items-center gap-3 px-5 py-2.5"
+            className="w-full h-11 rounded-full border border-base-300 bg-base-100 hover:bg-base-200 transition text-sm font-medium text-base-content flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
           >
-            <FcGoogle size={20} />
-            Continue with Google
+            <FcGoogle size={19} />
+            {isSubmittingSocial ? "Connecting..." : "Continue with Google"}
           </button>
 
-          <button
-            type="button"
-            className="bg-gray-100 cursor-pointer dark:bg-white/5 w-full h-12 justify-center hover:bg-gray-200 dark:hover:bg-white/10 dark:hover:text-white/90 transition text-gray-700 dark:text-gray-400 font-normal text-sm rounded-full flex items-center gap-3 px-5 py-2.5"
-          >
-            <FaFacebookF className="text-blue-600" size={18} />
-            Continue with Facebook
-          </button>
+          <div className="flex items-center my-5 gap-3">
+            <hr className="flex-1 border-base-300" />
+            <span className="text-xs text-ink-muted">or register with email</span>
+            <hr className="flex-1 border-base-300" />
+          </div>
+
+          <form onSubmit={handleSubmit(handleRegister)} className="space-y-4">
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-ink-muted">
+                Full name
+              </span>
+              <input
+                type="text"
+                autoComplete="name"
+                placeholder="Alex Rivera"
+                {...register("fullName", { required: "Full name is required" })}
+                className="w-full h-11 px-3.5 rounded-xl border border-base-300 bg-white text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+              {errors.fullName && (
+                <p className="text-xs text-error">{errors.fullName.message}</p>
+              )}
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-ink-muted">
+                Email address
+              </span>
+              <input
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                {...register("email", { required: "Email is required" })}
+                className="w-full h-11 px-3.5 rounded-xl border border-base-300 bg-white text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+              {errors.email && (
+                <p className="text-xs text-error">{errors.email.message}</p>
+              )}
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-xs font-medium text-ink-muted">
+                Password
+              </span>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  placeholder="At least 6 characters"
+                  {...register("password", {
+                    required: "Password is required",
+                    minLength: { value: 6, message: "Minimum 6 characters" },
+                  })}
+                  className="w-full h-11 px-3.5 pr-11 rounded-xl border border-base-300 bg-white text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-base-content cursor-pointer"
+                >
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
+              {errors.password && (
+                <p className="text-xs text-error">{errors.password.message}</p>
+              )}
+            </label>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full h-11 rounded-full club-btn-primary text-sm font-semibold cursor-pointer mt-2"
+            >
+              {isSubmitting ? "Creating account..." : "Create account"}
+            </button>
+          </form>
         </div>
 
-        {/* Divider */}
-        <div className="flex items-center my-6">
-          <hr className="flex-grow border-gray-200 dark:border-gray-700" />
-          <span className="px-3 text-sm text-gray-400 dark:text-gray-500">
-            or register with email
-          </span>
-          <hr className="flex-grow border-gray-200 dark:border-gray-700" />
+        {/* Visual Side Panel */}
+        <div className="hidden md:flex flex-col justify-between p-9 text-gray-200 bg-[#0f172a] relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-green-500/20 blur-[110px]"
+          />
+          <div className="relative z-10 space-y-2">
+            <p className="font-display text-2xl font-bold text-white leading-snug">
+              Join Narsingdi&apos;s sports community.
+            </p>
+            <p className="text-sm text-gray-400 leading-relaxed">
+              Reserve hourly courts, unlock member pricing with coupons, and
+              never miss a tournament announcement.
+            </p>
+          </div>
+          <img
+            src={authIllustration}
+            alt="SportsHub illustration"
+            className="relative z-10 w-full max-w-[240px] mx-auto opacity-95"
+          />
+          <ul className="relative z-10 space-y-2 text-xs text-gray-300">
+            <li className="flex items-center gap-2">
+              <CheckCircle2 className="w-3.5 h-3.5 text-green-400 shrink-0" />
+              Free player account registration
+            </li>
+            <li className="flex items-center gap-2">
+              <CheckCircle2 className="w-3.5 h-3.5 text-green-400 shrink-0" />
+              Auto-upgrade to member on approval
+            </li>
+          </ul>
         </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit(handleRegister)} className="space-y-4">
-          <input
-            type="text"
-            placeholder="Full Name"
-            {...register("fullName", { required: "Full name is required" })}
-            className="border w-full text-sm dark:text-white/90 dark:placeholder:text-white/30 dark:border-gray-700 text-gray-800 placeholder:text-gray-400 focus:border-green-300 dark:focus:border-green-500 focus:outline-0 focus:ring-3 focus:ring-green-300/20 h-12 shadow-theme-xs border-gray-300 rounded-full px-5 py-2.5"
-          />
-          {errors.fullName && (
-            <p className="text-red-500 text-xs">{errors.fullName.message}</p>
-          )}
-
-          <input
-            type="email"
-            placeholder="Email address"
-            {...register("email", { required: "Email is required" })}
-            className="border w-full text-sm dark:text-white/90 dark:placeholder:text-white/30 dark:border-gray-700 text-gray-800 placeholder:text-gray-400 focus:border-green-300 dark:focus:border-green-500 focus:outline-0 focus:ring-3 focus:ring-green-300/20 h-12 shadow-theme-xs border-gray-300 rounded-full px-5 py-2.5"
-          />
-          {errors.email && (
-            <p className="text-red-500 text-xs">{errors.email.message}</p>
-          )}
-
-          <input
-            type="password"
-            placeholder="Password"
-            {...register("password", { required: "Password is required" })}
-            className="border w-full text-sm dark:text-white/90 dark:placeholder:text-white/30 dark:border-gray-700 text-gray-800 placeholder:text-gray-400 focus:border-green-300 dark:focus:border-green-500 focus:outline-0 focus:ring-3 focus:ring-green-300/20 h-12 shadow-theme-xs border-gray-300 rounded-full px-5 py-2.5"
-          />
-          {errors.password && (
-            <p className="text-red-500 text-xs">{errors.password.message}</p>
-          )}
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="bg-green-600 cursor-pointer hover:bg-green-700 text-white w-full h-12 rounded-full font-semibold transition"
-          >
-            {isSubmitting ? "Registering..." : "Sign Up"}
-          </button>
-        </form>
-
-        <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
-          Already have an account?{" "}
-          <Link
-            to="/login"
-            className="text-green-600 hover:underline cursor-pointer"
-          >
-            Sign In
-          </Link>
-        </p>
       </div>
-    </div>
+    </main>
   );
 };
 

@@ -1,62 +1,121 @@
+import { useMemo } from "react";
 import {
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { Download, ChevronDown } from "lucide-react";
+import { Download } from "lucide-react";
+import { formatCurrency, downloadCSV } from "../../../utils/formatters";
 
-const data = [
-  { month: "Jan", revenue: 8000 },
-  { month: "Feb", revenue: 9500 },
-  { month: "Mar", revenue: 8500 },
-  { month: "Apr", revenue: 10000 },
-  { month: "May", revenue: 13721 },
-  { month: "Jun", revenue: 9000 },
-  { month: "Jul", revenue: 8000 },
-  { month: "Aug", revenue: 9500 },
-  { month: "Sep", revenue: 7000 },
-  { month: "Oct", revenue: 8500 },
-  { month: "Nov", revenue: 7500 },
-  { month: "Dec", revenue: 6000 },
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
 ];
 
-const RevenueChart = () => {
+const RevenueChart = ({ bookings = [] }) => {
+  const chartData = useMemo(() => {
+    const totals = MONTHS.map((month) => ({ month, revenue: 0 }));
+    for (const booking of bookings) {
+      const date = new Date(booking?.date);
+      if (Number.isNaN(date.getTime())) continue;
+      totals[date.getMonth()].revenue += Number(booking?.price || 0);
+    }
+    return totals;
+  }, [bookings]);
+
+  const hasData = chartData.some((d) => d.revenue > 0);
+
+  const handleExportCSV = () => {
+    downloadCSV(
+      "sportshub-monthly-revenue.csv",
+      ["Month", "Revenue"],
+      chartData.map((d) => [d.month, d.revenue])
+    );
+  };
+
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-5">
-
-      <div className="flex justify-between items-center mb-4">
-        <h3 className="text-sm font-semibold text-gray-800">
-          Annual Revenue
-        </h3>
-
-        <div className="flex gap-2">
-          <button className="flex items-center gap-1 text-xs border px-3 py-1 rounded-lg">
-            Year <ChevronDown size={14} />
-          </button>
-          <Download size={16} className="text-gray-500" />
+    <div className="club-card p-5 sm:p-6 h-full flex flex-col">
+      <div className="flex items-center justify-between gap-3 mb-5">
+        <div>
+          <h3 className="font-display text-lg font-semibold text-base-content">
+            Monthly booking revenue
+          </h3>
+          <p className="text-xs text-ink-muted">
+            Calculated live from recorded bookings
+          </p>
         </div>
+
+        <button
+          type="button"
+          onClick={handleExportCSV}
+          disabled={!hasData}
+          className="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-1.5 rounded-full border border-base-300 bg-white text-base-content hover:border-primary/50 disabled:opacity-40 cursor-pointer shrink-0"
+        >
+          <Download className="w-3.5 h-3.5" />
+          CSV
+        </button>
       </div>
 
-      <ResponsiveContainer width="100%" height={260}>
-        <LineChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-          <XAxis dataKey="month" axisLine={false} tickLine={false} />
-          <YAxis axisLine={false} tickLine={false} tickFormatter={(v) => `${v / 1000}K`} />
-          <Tooltip formatter={(v) => [`৳${v}`, "Revenue"]} />
-
-          <Line
-            type="monotone"
-            dataKey="revenue"
-            stroke="#84B179"
-            strokeWidth={2.5}
-            dot={{ r: 4 }}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+      {!hasData ? (
+        <div className="flex-1 min-h-[240px] flex items-center justify-center border border-dashed border-base-300 rounded-xl text-sm text-ink-muted">
+          No booking revenue recorded yet.
+        </div>
+      ) : (
+        <div className="flex-1 min-h-[260px]">
+          <ResponsiveContainer width="100%" height={260}>
+            <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+              <defs>
+                <linearGradient id="clubRevenueFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#4f8a4f" stopOpacity={0.28} />
+                  <stop offset="95%" stopColor="#4f8a4f" stopOpacity={0.02} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8e2" vertical={false} />
+              <XAxis
+                dataKey="month"
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: "#526056", fontSize: 12 }}
+              />
+              <YAxis
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: "#526056", fontSize: 12 }}
+                tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v)}
+              />
+              <Tooltip
+                formatter={(v) => [formatCurrency(v), "Revenue"]}
+                contentStyle={{
+                  borderRadius: "12px",
+                  border: "1px solid #dfe5d8",
+                  boxShadow: "0 4px 16px -6px rgb(20 28 22 / 0.12)",
+                }}
+              />
+              <Area
+                type="monotone"
+                dataKey="revenue"
+                stroke="#4f8a4f"
+                strokeWidth={2.5}
+                fill="url(#clubRevenueFill)"
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      )}
     </div>
   );
 };

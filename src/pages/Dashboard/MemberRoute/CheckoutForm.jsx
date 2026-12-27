@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
+import { useParams, useNavigate } from "react-router";
+import { ShieldCheck } from "lucide-react";
+import toast from "react-hot-toast";
 import useAuth from "../../../hooks/useAuth";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
-import { useParams, useNavigate } from "react-router";
-import toast from "react-hot-toast";
 import LoadingSpinner from "../../../components/LoadingSpinner";
+import { formatCurrency, formatDate } from "../../../utils/formatters";
 
 const CheckoutForm = () => {
   const [clientSecret, setClientSecret] = useState("");
@@ -18,36 +20,30 @@ const CheckoutForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  //  FETCH BOOKING 
   useEffect(() => {
     const fetchBooking = async () => {
       if (!id) return;
-
       try {
         const res = await axiosSecure.get(`/bookings/approved/${id}`);
         setBooking(res.data);
-      } catch (error) {
-        toast.error("Failed to load booking", error);
+      } catch {
+        toast.error("Failed to load booking");
       }
     };
-
     fetchBooking();
   }, [axiosSecure, id]);
 
-  //  CREATE PAYMENT INTENT 
   useEffect(() => {
     if (!booking) return;
 
     const createPaymentIntent = async () => {
       try {
         const amount = Number(booking.price) * 100;
-
         const res = await axiosSecure.post("/create-payment-intent", {
           amountInCents: amount,
           bookingId: booking._id,
           userEmail: booking.userEmail,
         });
-
         setClientSecret(res.data.clientSecret);
       } catch {
         toast.error("Payment initialization failed");
@@ -57,27 +53,22 @@ const CheckoutForm = () => {
     createPaymentIntent();
   }, [booking, axiosSecure]);
 
-  //  HANDLE PAYMENT 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!stripe || !elements || !clientSecret) {
       return toast.error("Payment not ready");
     }
 
     setLoading(true);
-
     try {
       const { error, paymentIntent } = await stripe.confirmCardPayment(
         clientSecret,
         {
           payment_method: {
             card: elements.getElement(CardElement),
-            billing_details: {
-              email: booking.userEmail,
-            },
+            billing_details: { email: booking.userEmail },
           },
-        },
+        }
       );
 
       if (error) {
@@ -96,84 +87,80 @@ const CheckoutForm = () => {
           paidAt: new Date(),
         });
 
-        toast.success("Payment successful 🎉");
+        toast.success("Payment successful");
         navigate("/dashboard/confirmed-bookings");
       }
     } catch {
       toast.error("Payment failed");
     }
-
     setLoading(false);
   };
 
-  if (isAuthLoading || !booking) {
-    return (
-      <div className="flex justify-center py-10">
-        <LoadingSpinner />
-      </div>
-    );
-  }
+  if (isAuthLoading || !booking) return <LoadingSpinner inline />;
 
   return (
-    <div className="w-full space-y-6 mt-16 lg:mt-2">
-      {/*  HEADER CARD  */}
-      <div className="bg-white border border-gray-200 rounded-2xl p-6">
-        <h2 className="text-xl font-semibold text-gray-900">
-          Complete Payment
-        </h2>
-        <p className="text-sm text-gray-500 mt-1">
-          Securely pay for your booking
+    <div className="max-w-3xl space-y-6">
+      <div>
+        <h1 className="font-display text-2xl font-bold text-base-content">
+          Complete payment
+        </h1>
+        <p className="text-sm text-ink-muted">
+          Secure checkout powered by Stripe.
         </p>
       </div>
 
-      {/*  BOOKING INFO  */}
-      <div className="bg-white border border-gray-200 rounded-xl p-6 grid sm:grid-cols-2 gap-6">
-        <div>
-          <p className="text-sm text-gray-500">Court</p>
-          <h3 className="text-lg font-semibold text-gray-900 mt-1">
-            {booking.courtName}
-          </h3>
+      {/* Booking Summary Bento */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="club-card p-4">
+          <p className="text-xs text-ink-muted">Court</p>
+          <p className="font-display text-base font-semibold text-base-content mt-1 truncate">
+            {booking.courtName || "—"}
+          </p>
         </div>
-
-        <div>
-          <p className="text-sm text-gray-500">Date</p>
-          <h3 className="text-gray-800 mt-1">
-            {new Date(booking.date).toLocaleDateString()}
-          </h3>
+        <div className="club-card p-4">
+          <p className="text-xs text-ink-muted">Date</p>
+          <p className="font-medium text-base-content mt-1 tabular-nums text-sm">
+            {formatDate(booking.date)}
+          </p>
         </div>
-
-        <div>
-          <p className="text-sm text-gray-500">Slots</p>
-          <h3 className="text-gray-800 mt-1">{booking.slots?.join(", ")}</h3>
+        <div className="club-card p-4">
+          <p className="text-xs text-ink-muted">Slots</p>
+          <p className="font-medium text-base-content mt-1 text-sm">
+            {booking.slots?.join(", ") || "N/A"}
+          </p>
         </div>
-
-        <div>
-          <p className="text-sm text-gray-500">Amount</p>
-          <h3 className="text-xl font-semibold text-[#84B179] mt-1">
-            ${booking.price}
-          </h3>
+        <div className="club-card-dark p-4">
+          <p className="text-xs text-neutral-content/70">Total due</p>
+          <p className="font-display text-xl font-bold text-accent mt-1 tabular-nums">
+            {formatCurrency(booking.price)}
+          </p>
         </div>
       </div>
 
-      {/*  PAYMENT CARD  */}
-      <div className="bg-white border border-gray-200 rounded-xl p-6 space-y-5">
-        <h3 className="text-sm font-semibold text-gray-800">Payment Details</h3>
+      {/* Card Form */}
+      <form onSubmit={handleSubmit} className="club-card p-6 space-y-5">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-base font-semibold text-base-content">
+            Card details
+          </h2>
+          <span className="inline-flex items-center gap-1 text-xs text-ink-muted">
+            <ShieldCheck className="w-3.5 h-3.5 text-primary" />
+            Encrypted
+          </span>
+        </div>
 
-        {/* Stripe Input */}
-        <div className="border border-gray-300 rounded-lg p-4 focus-within:ring-2 focus-within:ring-[#84B179]/40">
+        <div className="border border-base-300 bg-white rounded-xl p-4 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
           <CardElement />
         </div>
 
-        {/* Button */}
         <button
           type="submit"
-          onClick={handleSubmit}
           disabled={!stripe || loading || !clientSecret}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg bg-[#84B179] text-white hover:bg-[#6F9F62] transition disabled:opacity-50"
+          className="w-full h-11 rounded-full club-btn-primary text-sm font-semibold cursor-pointer"
         >
-          {loading ? "Processing..." : `Pay $${booking.price}`}
+          {loading ? "Processing..." : `Pay ${formatCurrency(booking.price)}`}
         </button>
-      </div>
+      </form>
     </div>
   );
 };

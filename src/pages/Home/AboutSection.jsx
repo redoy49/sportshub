@@ -1,10 +1,17 @@
 import React from "react";
 import about from "../../assets/about.avif";
 import SectionTitle from "../../components/shared/SectionTitle";
+import OrbitRingStats from "../../components/OrbitRingStats";
+
+const CLUB_STATS = [
+  { label: "Years Experience", value: 10, max: 12, unit: "+", orbit: "Years Experience" },
+  { label: "Active Members", value: 500, max: 600, unit: "+", orbit: "Active Members" },
+  { label: "Courts Available", value: 15, max: 20, unit: "+", orbit: "Courts Available" },
+];
 
 const AboutSection = () => {
   return (
-    <section className="relative overflow-hidden bg-white">
+    <section className="relative overflow-hidden bg-base-100">
 
       {/* soft background glow (match hero) */}
       <div
@@ -21,14 +28,14 @@ const AboutSection = () => {
         }}
       />
 
-      <div className="relative z-10 max-w-[1600px] mx-auto px-5 lg:px-8 xl:px-[8%] py-14 lg:py-24 flex flex-col-reverse lg:flex-row items-center gap-14">
+      <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-14 lg:py-16 flex flex-col-reverse lg:flex-row items-center gap-10 lg:gap-14">
 
         {/* Image */}
         <div className="flex-1 w-full">
           <div className="relative group">
 
             {/* image glow */}
-            <div className="absolute -inset-3 bg-gradient-to-r from-[#A2CB8B] via-[#C7EABB] to-[#84B179] opacity-30 blur-2xl rounded-3xl"></div>
+            <div className="absolute -inset-3 bg-gradient-to-r from-[#4f8a4f] via-[#8ec16d] to-[#dff2b0] opacity-25 blur-2xl rounded-3xl"></div>
 
             <img
               src={about}
@@ -43,7 +50,7 @@ const AboutSection = () => {
         <div className="flex-1 space-y-6 text-left">
 
           {/* badge */}
-          <span className="inline-block text-sm font-semibold text-[#84B179] bg-[#E8F5BD]/50 px-3 py-1 rounded-full">
+          <span className="inline-block text-sm font-semibold text-primary bg-club-100 px-3 py-1 rounded-full">
             Our Story
           </span>
 
@@ -53,7 +60,7 @@ const AboutSection = () => {
           />
 
           {/* accent line */}
-          <div className="w-16 h-1 rounded-full bg-gradient-to-r from-[#84B179] to-[#A2CB8B]"></div>
+          <div className="w-16 h-1 rounded-full bg-gradient-to-r from-[#4f8a4f] to-[#8ec16d]"></div>
 
           <p className="text-gray-600 leading-relaxed text-sm sm:text-base md:text-lg">
             Since day one, our mission has been to create a welcoming space for
@@ -68,24 +75,13 @@ const AboutSection = () => {
             united by a passion for sports.
           </p>
 
-          {/* small stats */}
-          <div className="flex gap-10 pt-4">
-
-            <div>
-              <h3 className="text-2xl font-bold text-gray-900">10+</h3>
-              <p className="text-sm text-gray-500">Years Experience</p>
-            </div>
-
-            <div>
-              <h3 className="text-2xl font-bold text-gray-900">500+</h3>
-              <p className="text-sm text-gray-500">Active Members</p>
-            </div>
-
-            <div>
-              <h3 className="text-2xl font-bold text-gray-900">15+</h3>
-              <p className="text-sm text-gray-500">Courts Available</p>
-            </div>
-
+          {/* Orbit Ring Stats */}
+          <div className="pt-4">
+            <OrbitRingStats
+              rings={CLUB_STATS}
+              theme="paper"
+              label="Club statistics"
+            />
           </div>
 
         </div>

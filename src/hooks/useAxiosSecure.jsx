@@ -1,28 +1,38 @@
 import axios from "axios";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import useAuth from "./useAuth";
 
 const axiosSecure = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: import.meta.env.VITE_API_URL || "https://sportshub-nine.vercel.app",
 });
 
 const useAxiosSecure = () => {
   const { user, isAuthLoading, logoutUser } = useAuth();
   const navigate = useNavigate();
 
+  const userRef = useRef(user);
+  const logoutRef = useRef(logoutUser);
+  const navigateRef = useRef(navigate);
+
+  userRef.current = user;
+  logoutRef.current = logoutUser;
+  navigateRef.current = navigate;
+
   useEffect(() => {
     if (isAuthLoading) return;
 
     const requestInterceptor = axiosSecure.interceptors.request.use(
       async (config) => {
-        if (!user) return config;
+        const currentUser = userRef.current;
+        if (!currentUser) return config;
 
         try {
-          const token = await user.getIdToken(true); 
+          // Use cached token; Firebase auto-refreshes when expired
+          const token = await currentUser.getIdToken();
           config.headers.Authorization = `Bearer ${token}`;
         } catch (err) {
-          console.error("Error getting token", err);
+          console.error("Error getting auth token", err);
         }
 
         return config;
@@ -36,8 +46,8 @@ const useAxiosSecure = () => {
         const status = error?.response?.status;
 
         if (status === 401 || status === 403) {
-          logoutUser();
-          navigate("/login");
+          logoutRef.current?.();
+          navigateRef.current?.("/login");
         }
 
         return Promise.reject(error);
@@ -48,7 +58,7 @@ const useAxiosSecure = () => {
       axiosSecure.interceptors.request.eject(requestInterceptor);
       axiosSecure.interceptors.response.eject(responseInterceptor);
     };
-  }, [user, isAuthLoading, logoutUser, navigate]);
+  }, [isAuthLoading]);
 
   return axiosSecure;
 };

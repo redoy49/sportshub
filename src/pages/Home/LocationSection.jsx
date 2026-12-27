@@ -1,106 +1,236 @@
-import React from "react";
+import { useState } from "react";
+import {
+  MapPin,
+  Phone,
+  Mail,
+  Clock,
+  ExternalLink,
+  Copy,
+  Check,
+} from "lucide-react";
+import toast from "react-hot-toast";
 import SectionTitle from "../../components/shared/SectionTitle";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
-import "leaflet/dist/leaflet.css";
+import WorldMap from "../../components/WorldMap";
 
-const position = [23.9322, 90.7151];
+const ADDRESS = "Narsingdi Sports City, Dhaka, Bangladesh";
+const PHONE = "+880 1234 567 890";
+
+const AMENITIES = ["Free parking", "Floodlit courts", "Locker rooms"];
+
+const NARSINGDI_AREAS = [
+  { name: "Narsingdi Sadar", note: "Main arena" },
+  { name: "Palash", note: "Nearby" },
+  { name: "Shibpur", note: "Nearby" },
+  { name: "Raipura", note: "Nearby" },
+  { name: "Belabo", note: "Serving area" },
+  { name: "Monohardi", note: "Serving area" },
+];
+
+const NARSINGDI_HUB = [
+  {
+    start: { lat: 23.9322, lng: 90.7151, label: "Narsingdi" },
+    end: { lat: 23.9322, lng: 90.7151 },
+  },
+];
+
+const isClubOpenNow = () => {
+  const hour = new Date().getHours();
+  return hour >= 6 && hour < 23;
+};
 
 const LocationSection = () => {
+  const [copied, setCopied] = useState(false);
+  const [activeArea, setActiveArea] = useState(NARSINGDI_AREAS[0].name);
+  const openNow = isClubOpenNow();
+
+  const handleCopyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(ADDRESS);
+      setCopied(true);
+      toast.success("Address copied");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Could not copy address");
+    }
+  };
+
   return (
-    <section className="relative bg-white py-24 overflow-hidden">
-
-      {/* Soft Glow Background */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 35%, rgba(162,203,139,0.20) 0%, rgba(199,234,187,0.10) 30%, transparent 65%)",
-        }}
-      />
-
-      <div className="relative z-10 max-w-[1600px] mx-auto px-5 lg:px-8 xl:px-[8%]">
-
+    <section className="py-14 lg:py-16 bg-base-100">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
         <SectionTitle
-          title="Visit Our Club"
-          subtitle="Find us and plan your next game with confidence"
+          title="Visit our club"
+          subtitle="Easy parking, shaded courtside seating, and convenient evening access."
         />
 
-        <div className="grid lg:grid-cols-[2fr_1fr] gap-8 mt-14 items-stretch">
-
-          {/* MAP */}
-          <div className="rounded-2xl overflow-hidden border border-gray-200 h-[440px]">
-            <MapContainer
-              center={position}
-              zoom={13}
-              scrollWheelZoom={false}
-              className="h-full w-full"
-            >
-              <TileLayer
-                attribution="© OpenStreetMap contributors"
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              />
-
-              <Marker position={position}>
-                <Popup>Sports Club - Narsingdi</Popup>
-              </Marker>
-            </MapContainer>
-          </div>
-
-          {/* INFO CARD */}
-          <div className="bg-white/80 backdrop-blur-md rounded-2xl border border-gray-200 p-8 flex flex-col justify-between h-[440px]">
-
-            <div>
-              <h3 className="text-xl font-semibold text-gray-900">
-                Narsingdi Sports Club
-              </h3>
-
-              <p className="text-sm text-gray-600 mt-2">
-                A modern sports facility offering premium courts for badminton,
-                tennis, and more. Book easily and enjoy a seamless experience.
-              </p>
-
-              {/* Divider */}
-              <div className="my-6 border-t border-gray-200" />
-
-              {/* Info List */}
-              <div className="space-y-4 text-sm text-gray-700">
-
-                <div>
-                  <p className="text-gray-500 text-xs">Location</p>
-                  <p>Narsingdi, Dhaka, Bangladesh</p>
-                </div>
-
-                <div>
-                  <p className="text-gray-500 text-xs">Contact</p>
-                  <p>+880 1234 567 890</p>
-                  <p>info@sportsclub.com</p>
-                </div>
-
-                <div>
-                  <p className="text-gray-500 text-xs">Opening Hours</p>
-                  <p>Daily · 6:00 AM – 11:00 PM</p>
-                </div>
-
-              </div>
+        <div className="grid lg:grid-cols-[1.55fr_1fr] gap-5 items-stretch">
+          {/* Dotted World Map + Narsingdi Area Selector */}
+          <div className="club-card relative overflow-hidden p-3 sm:p-4 min-h-[340px] lg:min-h-[420px] flex flex-col justify-between">
+            <div className="flex-1 relative min-h-[260px]">
+              <WorldMap dots={NARSINGDI_HUB} lineColor="#4f8a4f" loop={false} />
             </div>
 
-            {/* CTA */}
-            <button
-              onClick={() =>
-                window.open(
-                  "https://maps.google.com/?q=23.9322,90.7151",
-                  "_blank"
-                )
-              }
-              className="mt-6 w-full px-5 py-3 rounded-xl
-              bg-[#84B179] text-white font-semibold
-              hover:bg-[#6F9F62] transition"
-            >
-              Get Directions
-            </button>
+            {/* Narsingdi Service Areas Bar */}
+            <div className="relative z-10 mt-3 bg-white/90 backdrop-blur-md border border-base-300 rounded-2xl p-3 shadow-xs space-y-2">
+              <div className="flex items-center justify-between gap-2 px-1">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-base-content">
+                  <span className="w-2 h-2 rounded-full bg-success" />
+                  SportsHub · Narsingdi District
+                </span>
+                <span className="text-[11px] text-ink-muted">
+                  Serving {activeArea}
+                </span>
+              </div>
 
+              <div className="flex flex-wrap gap-1.5">
+                {NARSINGDI_AREAS.map((area) => {
+                  const active = activeArea === area.name;
+                  return (
+                    <button
+                      key={area.name}
+                      type="button"
+                      onClick={() => setActiveArea(area.name)}
+                      className={`px-2.5 py-1 rounded-full text-xs font-medium border transition cursor-pointer ${
+                        active
+                          ? "bg-primary text-white border-primary shadow-xs"
+                          : "bg-base-100 text-base-content/80 border-base-300 hover:border-primary/50"
+                      }`}
+                    >
+                      {area.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
+          {/* Info Bento Card */}
+          <div className="club-card p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="font-display text-2xl font-bold text-base-content">
+                    Narsingdi Sports Club
+                  </h3>
+                  <p className="text-xs text-ink-muted mt-1">
+                    {openNow ? "Closes 11:00 PM" : "Opens 6:00 AM"}
+                  </p>
+                </div>
+
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full font-semibold shrink-0 border ${
+                    openNow
+                      ? "bg-club-100 text-success border-club-200"
+                      : "bg-base-200 text-ink-muted border-base-300"
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      openNow ? "bg-success" : "bg-ink-muted/60"
+                    }`}
+                  />
+                  {openNow ? "Open now" : "Closed"}
+                </span>
+              </div>
+
+              {/* Amenity Pills */}
+              <div className="flex flex-wrap gap-1.5 mt-4">
+                {AMENITIES.map((item) => (
+                  <span
+                    key={item}
+                    className="px-2.5 py-1 rounded-full text-xs font-medium bg-base-200/80 text-base-content/80 border border-base-300/70"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+
+              <dl className="mt-6 pt-5 border-t border-base-300/80 space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-club-100 border border-club-200 flex items-center justify-center shrink-0">
+                      <MapPin className="w-4 h-4 text-primary" />
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="text-xs font-medium text-ink-muted">
+                        Address
+                      </dt>
+                      <dd className="text-sm font-medium text-base-content break-words">
+                        {ADDRESS}
+                      </dd>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyAddress}
+                    aria-label="Copy address"
+                    className="p-2 rounded-lg border border-base-300 bg-white text-ink-muted hover:text-primary hover:border-primary/50 transition cursor-pointer shrink-0"
+                  >
+                    {copied ? (
+                      <Check className="w-3.5 h-3.5 text-success" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-club-100 border border-club-200 flex items-center justify-center shrink-0">
+                    <Clock className="w-4 h-4 text-primary" />
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="text-xs font-medium text-ink-muted">
+                      Opening hours
+                    </dt>
+                    <dd className="text-sm font-medium text-base-content tabular-nums">
+                      Daily · 6:00 AM – 11:00 PM
+                    </dd>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-club-100 border border-club-200 flex items-center justify-center shrink-0">
+                    <Phone className="w-4 h-4 text-primary" />
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="text-xs font-medium text-ink-muted">Phone</dt>
+                    <dd className="text-sm font-medium text-base-content tabular-nums">
+                      {PHONE}
+                    </dd>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-club-100 border border-club-200 flex items-center justify-center shrink-0">
+                    <Mail className="w-4 h-4 text-primary" />
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="text-xs font-medium text-ink-muted">Email</dt>
+                    <dd className="text-sm font-medium text-base-content break-all">
+                      info@sportshub.com
+                    </dd>
+                  </div>
+                </div>
+              </dl>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <a
+                href="https://maps.google.com/?q=23.9322,90.7151"
+                target="_blank"
+                rel="noreferrer"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-full club-btn-primary text-sm font-semibold"
+              >
+                Get directions
+                <ExternalLink className="w-4 h-4" />
+              </a>
+              <a
+                href={`tel:${PHONE.replace(/\s+/g, "")}`}
+                className="inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-full border border-base-300 bg-white text-sm font-semibold text-base-content hover:border-primary/50 hover:text-primary transition"
+              >
+                Call desk
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
