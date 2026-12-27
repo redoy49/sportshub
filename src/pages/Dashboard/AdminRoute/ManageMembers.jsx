@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 import { formatDate } from "../../../utils/formatters";
+import fallbackImage from "../../../assets/profileFallback.png";
 
 const ManageMembers = () => {
   const axiosSecure = useAxiosSecure();
@@ -118,7 +119,19 @@ const ManageMembers = () => {
                 <tr key={member._id} className="hover:bg-club-50/70 transition-colors">
                   <td className="text-ink-muted tabular-nums">{index + 1}</td>
                   <td className="font-medium text-base-content whitespace-nowrap">
-                    {member.name || "—"}
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={member.image || member.photoURL || fallbackImage}
+                        alt={member.name || "Member"}
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = fallbackImage;
+                        }}
+                        className="w-8 h-8 rounded-full object-cover border border-base-300 bg-base-200 shrink-0"
+                      />
+                      <span>{member.name || "—"}</span>
+                    </div>
                   </td>
                   <td className="text-ink-muted break-all min-w-[200px]">
                     {member.email || "—"}

@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import { formatDate } from "../../../utils/formatters";
+import fallbackImage from "../../../assets/profileFallback.png";
 
 const AllUsers = () => {
   const axiosSecure = useAxiosSecure();
@@ -86,7 +87,19 @@ const AllUsers = () => {
                 <tr key={user._id} className="hover:bg-club-50/70 transition-colors">
                   <td className="text-ink-muted tabular-nums">{index + 1}</td>
                   <td className="font-medium text-base-content whitespace-nowrap">
-                    {user.name || "—"}
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={user.image || user.photoURL || fallbackImage}
+                        alt={user.name || "User"}
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = fallbackImage;
+                        }}
+                        className="w-8 h-8 rounded-full object-cover border border-base-300 bg-base-200 shrink-0"
+                      />
+                      <span>{user.name || "—"}</span>
+                    </div>
                   </td>
                   <td className="text-ink-muted break-all min-w-[200px]">
                     {user.email || "—"}
