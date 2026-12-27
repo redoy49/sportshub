@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Copy, Check, ArrowRight, Tag } from "lucide-react";
+import { Copy, Check, ArrowRight, Tag, Sparkles } from "lucide-react";
 import toast from "react-hot-toast";
 import SectionTitle from "../../components/shared/SectionTitle";
 import OrbitRingStats from "../../components/OrbitRingStats";
@@ -30,20 +30,37 @@ const PromotionSection = () => {
       await navigator.clipboard.writeText(code);
       setCopiedCode(code);
       toast.success(`Copied ${code}`);
-      setTimeout(() => setCopiedCode((prev) => (prev === code ? null : prev)), 2000);
+      setTimeout(
+        () => setCopiedCode((prev) => (prev === code ? null : prev)),
+        2000
+      );
     } catch {
       toast.error("Could not copy code");
     }
   };
 
+  const visibleCoupons = coupons.slice(0, 4);
+
   return (
-    <section className="py-20 lg:py-24 bg-base-200/55 border-y border-base-300/70">
+    <section className="py-20 lg:py-24 bg-[#f2f6ef]/70 border-y border-base-300/70">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
+        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <SectionTitle
-            title="Current club promotions"
-            subtitle="Copy an active coupon code and apply it when completing your booking payment."
-          />
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-3">
+              <SectionTitle
+                title="Exclusive club passes"
+                subtitle="Grab a promo code below and apply it when completing your booking payment."
+              />
+              {!isLoading && !isError && visibleCoupons.length > 0 && (
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-accent text-accent-content text-xs font-semibold tabular-nums">
+                  {visibleCoupons.length}{" "}
+                  {visibleCoupons.length === 1 ? "active offer" : "active offers"}
+                </span>
+              )}
+            </div>
+          </div>
+
           <Link
             to="/courts"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline shrink-0"
@@ -53,24 +70,27 @@ const PromotionSection = () => {
           </Link>
         </div>
 
+        {/* Loading */}
         {isLoading && (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[...Array(4)].map((_, i) => (
               <div
                 key={i}
-                className="h-48 rounded-2xl border border-base-300 bg-base-300/60 animate-pulse"
+                className="h-72 rounded-2xl border border-base-300 bg-base-300/60 animate-pulse"
               />
             ))}
           </div>
         )}
 
+        {/* Error */}
         {isError && (
           <div className="club-card p-6 text-center text-sm text-error">
             Could not load promotions right now. Please check back soon.
           </div>
         )}
 
-        {!isLoading && !isError && coupons.length === 0 && (
+        {/* Empty */}
+        {!isLoading && !isError && visibleCoupons.length === 0 && (
           <div className="club-card p-10 text-center">
             <Tag className="w-7 h-7 text-ink-muted mx-auto mb-2" />
             <p className="text-sm text-ink-muted">
@@ -80,39 +100,60 @@ const PromotionSection = () => {
           </div>
         )}
 
-        {!isLoading && !isError && coupons.length > 0 && (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
-            {coupons.slice(0, 4).map(({ _id, code, discount, description }, i) => {
-              const isFeatured = i === 0 && coupons.length >= 2;
+        {/* Perforated Digital Ticket Grid */}
+        {!isLoading && !isError && visibleCoupons.length > 0 && (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+            {visibleCoupons.map(({ _id, code, discount, description }, i) => {
+              const isFeatured = i === 0 && visibleCoupons.length >= 2;
               const isCopied = copiedCode === code;
+              const numericDiscount = Math.min(
+                999,
+                Math.max(0, Number(discount) || 0)
+              );
 
               return (
                 <article
                   key={_id || code}
-                  className={`p-6 flex flex-col justify-between gap-5 ${
+                  className={`relative rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 ${
                     isFeatured
-                      ? "club-card-dark sm:col-span-2 lg:col-span-1"
-                      : "club-card club-card-interactive"
+                      ? "bg-[#0f172a] text-white border border-white/10 shadow-sm"
+                      : "border border-base-300 text-base-content shadow-xs hover:border-primary/50"
                   }`}
+                  style={
+                    isFeatured
+                      ? undefined
+                      : {
+                          backgroundImage:
+                            "linear-gradient(180deg, #ffffff 0%, #f7faf4 100%)",
+                        }
+                  }
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span
-                        className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
-                          isFeatured
-                            ? "bg-white/10 text-accent"
-                            : "bg-club-100 text-success"
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            isFeatured ? "bg-accent" : "bg-success"
-                          }`}
-                        />
-                        {isFeatured ? "Featured offer" : "Active promo"}
-                      </span>
-                    </div>
-                    <div className="my-1">
+                  {/* Subtle pine glow on featured dark pass */}
+                  {isFeatured && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-56 h-56 rounded-full bg-[#4f8a4f]/30 blur-[70px]"
+                    />
+                  )}
+
+                  {/* Top Ticket Body */}
+                  <div className="relative z-10 p-6 pb-5 flex flex-col items-center text-center gap-3 flex-1">
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                        isFeatured
+                          ? "bg-white/10 text-accent"
+                          : "bg-club-100 text-success"
+                      }`}
+                    >
+                      {isFeatured ? (
+                        <Sparkles className="w-3 h-3" />
+                      ) : (
+                        <span className="w-1.5 h-1.5 rounded-full bg-success" />
+                      )}
+                      {isFeatured ? "Featured pass" : "Club promo"}
+                    </span>
+
+                    <div className="flex justify-center my-1">
                       <OrbitRingStats
                         size="sm"
                         theme={isFeatured ? "night" : "paper"}
@@ -120,7 +161,7 @@ const PromotionSection = () => {
                         rings={[
                           {
                             label: "Discount",
-                            value: Math.min(999, Math.max(0, Number(discount) || 0)),
+                            value: numericDiscount,
                             max: 100,
                             unit: "%",
                             orbit: "OFFER · SAVE",
@@ -129,50 +170,63 @@ const PromotionSection = () => {
                         ]}
                       />
                     </div>
-                    {description && (
-                      <p
-                        className={`text-sm mt-2 leading-relaxed ${
-                          isFeatured
-                            ? "text-neutral-content/80"
-                            : "text-ink-muted"
-                        }`}
-                      >
-                        {description}
-                      </p>
-                    )}
+
+                    <p
+                      className={`text-xs sm:text-sm leading-relaxed line-clamp-2 min-h-[2.5rem] ${
+                        isFeatured ? "text-gray-300" : "text-ink-muted"
+                      }`}
+                    >
+                      {description || "Apply at checkout to save on your next booking."}
+                    </p>
                   </div>
 
-                  <div
-                    className={`space-y-2.5 pt-4 border-t border-dashed ${
-                      isFeatured ? "border-white/20" : "border-base-300"
-                    }`}
-                  >
+                  {/* Perforated Divider with Side Cutout Notches */}
+                  <div className="relative flex items-center">
+                    <span
+                      aria-hidden="true"
+                      className="w-5 h-5 rounded-full bg-[#f5f8f2] border border-base-300/80 -ml-2.5 shrink-0"
+                    />
+                    <div
+                      className={`flex-1 border-t border-dashed ${
+                        isFeatured ? "border-white/20" : "border-base-300"
+                      }`}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="w-5 h-5 rounded-full bg-[#f5f8f2] border border-base-300/80 -mr-2.5 shrink-0"
+                    />
+                  </div>
+
+                  {/* Bottom Ticket Stub */}
+                  <div className="relative z-10 p-5 pt-4 space-y-3">
                     <button
                       type="button"
                       onClick={() => handleCopy(code)}
-                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                      className={`w-full h-10 flex items-center justify-between gap-2 px-4 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer ${
                         isFeatured
                           ? "bg-white/10 hover:bg-white/15 text-white border border-white/15"
                           : "bg-base-200/80 hover:bg-club-100 text-base-content border border-base-300"
                       }`}
                     >
-                      <span className="truncate tracking-wide">{code}</span>
+                      <span className="truncate tracking-wider font-mono">
+                        {code}
+                      </span>
                       {isCopied ? (
                         <Check className="w-4 h-4 shrink-0 text-accent" />
                       ) : (
-                        <Copy className="w-4 h-4 shrink-0 opacity-70" />
+                        <Copy className="w-3.5 h-3.5 shrink-0 opacity-70" />
                       )}
                     </button>
 
                     <Link
                       to="/courts"
-                      className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                      className={`w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition ${
                         isFeatured
-                          ? "text-accent hover:underline"
-                          : "text-primary hover:underline"
+                          ? "club-btn-primary"
+                          : "border border-base-300 bg-white text-base-content hover:border-primary/60 hover:text-primary"
                       }`}
                     >
-                      Book a court with code
+                      Use at booking
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
