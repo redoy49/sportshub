@@ -34,8 +34,8 @@ flowchart LR
 - `/courts` Filterable court catalog with URL-synced search, sport tabs, price sort, and a two-panel calendar plus time slot booking modal.
 - `/blogs/:id` Full article reader with a share link button, booking CTA, and related posts.
 - `/support` Searchable FAQ and contact form.
-- `/login` and `/register` Split-card auth screens powered by Firebase. Login redirects to `/dashboard` by default.
-- `/dashboard` Role-based workspace with lazy-loaded views so players do not download admin charting code (`recharts`).
+- `/login`, `/register`, and `/reset-password` Split-card auth screens powered by Firebase. Login redirects to `/dashboard` by default and includes an Auto-fill button for the demo Super Admin account. The reset page validates Firebase `oobCode` links inside the app.
+- `/dashboard` Role-based workspace with lazy-loaded views, skeleton loaders (`DashboardSkeleton`), optimistic approve/reject/delete updates, and code-split `recharts` so players do not download admin charting code.
 
 ## Tech stack
 
@@ -62,16 +62,20 @@ npm run build    # production build
 ```text
 src/
 ├── assets/       # Local images (.webp, .avif, .jpg, .svg)
-├── components/   # Navbar, Footer, PageHeader, BookingCalendar, BulkActionBar, WorldMap, OrbitRingStats
+├── components/   # Navbar (hover prefetch), Footer, PageHeader, BookingCalendar, BulkActionBar, AccountSettingsCard, DashboardSkeleton, WorldMap
 ├── context/      # Firebase auth context and provider
 ├── data/         # Blog article data
 ├── hooks/        # useAuth, useRole, useAxios, useAxiosSecure, useAnnouncements
 ├── layouts/      # RootLayout and DashboardLayout
-├── pages/        # Home, Courts, Blog, Support, Login, Register, Dashboard, Error/Forbidden
+├── pages/        # Home (lazy Suspense sections), Courts, Blog, Support, Login, Register, ResetPassword, Dashboard, Error/Forbidden
 ├── routes/       # AppRoutes and Private/Member/Admin guards
 └── utils/        # Currency, date, and CSV download helpers
 ```
 
+## Performance notes
+
+`vite.config.js` splits React, Firebase, TanStack Query, Framer Motion, Recharts, Dotted Map, and UI icons into separate vendor chunks. Below-the-fold sections on the home page load lazily under `Suspense`. TanStack Query uses a 10 second `staleTime`, refetches on window focus and reconnect, prefetches `/courts` and coupons on nav hover, and polls pending approvals every 30 seconds on the admin view.
+
 ## Design notes
 
-The UI uses a small light palette with `#4F8A4F` as the primary green, `#3F7240` on hover, `#DFF2B0` for soft accents, and `#0F172A` for dark headers and the footer. Display headings use Outfit, body text uses Figtree, and buttons use pill corners (`rounded-full`) across public and dashboard screens.
+The UI uses a light palette with `#4F8A4F` as the primary green, `#3F7240` on hover, `#DFF2B0` for soft accents, and `#0F172A` for dark contrast blocks such as the footer. Page headers on `/courts` and `/support` use contained light pine gradient cards. Display headings use Outfit, body text uses Figtree, and buttons use pill corners (`rounded-full`) across public and dashboard screens.
