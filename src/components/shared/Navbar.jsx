@@ -1,8 +1,19 @@
 import { useState, useEffect } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
-import { Menu, LogOut, LayoutDashboard, ArrowUpRight } from "lucide-react";
+import {
+  Menu,
+  LogOut,
+  LayoutDashboard,
+  ArrowUpRight,
+  Bell,
+  CalendarClock,
+  CreditCard,
+  ClipboardCheck,
+  Building2,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import useAuth from "../../hooks/useAuth";
+import useUserRole from "../../hooks/useRole";
 import fallbackImage from "../../assets/profileFallback.png";
 import athletedHub from "../../assets/athletesHub.png";
 
@@ -16,9 +27,48 @@ const NAV_LINKS = [
 
 const Navbar = () => {
   const { user, logoutUser } = useAuth();
+  const { role } = useUserRole();
   const navigate = useNavigate();
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
+
+  const roleLabel =
+    role === "admin" ? "Admin" : role === "member" ? "Member" : "Player";
+
+  const quickLinks =
+    role === "admin"
+      ? [
+          {
+            to: "/dashboard/manage-bookings-approval",
+            label: "Booking Approvals",
+            icon: ClipboardCheck,
+          },
+          {
+            to: "/dashboard/manage-courts",
+            label: "Manage Courts",
+            icon: Building2,
+          },
+        ]
+      : role === "member"
+      ? [
+          {
+            to: "/dashboard/approved-bookings",
+            label: "Approved Bookings",
+            icon: ClipboardCheck,
+          },
+          {
+            to: "/dashboard/payment-history",
+            label: "Payment History",
+            icon: CreditCard,
+          },
+        ]
+      : [
+          {
+            to: "/dashboard/pending-bookings",
+            label: "Pending Bookings",
+            icon: CalendarClock,
+          },
+        ];
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 16);
@@ -171,27 +221,76 @@ const Navbar = () => {
               </button>
               <ul
                 tabIndex={0}
-                className="menu dropdown-content mt-3 p-2 bg-base-100 border border-base-300 rounded-2xl shadow-md w-60 z-50"
+                className="dropdown-content mt-3 p-2 bg-white border border-base-300 rounded-2xl shadow-lg w-72 z-50"
               >
-                <li className="px-3 py-2 pointer-events-none border-b border-base-200 mb-1">
-                  <p className="text-sm font-semibold text-base-content truncate">
-                    {user.displayName || "Member"}
-                  </p>
-                  <p className="text-xs text-ink-muted truncate">{user.email}</p>
+                {/* Header: Avatar + Name + Email + Role pill */}
+                <li className="px-2.5 py-2.5 flex items-center gap-3 border-b border-base-200 mb-1.5">
+                  <img
+                    className="w-10 h-10 rounded-full object-cover shrink-0 border border-base-300 bg-base-200"
+                    src={user.photoURL || fallbackImage}
+                    alt={user.displayName || "User avatar"}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = fallbackImage;
+                    }}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-base-content truncate">
+                        {user.displayName || "Member"}
+                      </p>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-club-100 text-primary text-[10px] font-semibold shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-success" />
+                        {roleLabel}
+                      </span>
+                    </div>
+                    <p className="text-xs text-ink-muted truncate mt-0.5">
+                      {user.email}
+                    </p>
+                  </div>
                 </li>
+
+                {/* Core links */}
                 <li>
-                  <Link to="/dashboard" className="flex items-center gap-2">
-                    <LayoutDashboard className="w-4 h-4 text-primary" />
+                  <Link
+                    to="/dashboard"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-base-content hover:bg-club-100/70 hover:text-primary transition"
+                  >
+                    <LayoutDashboard className="w-4 h-4 text-primary shrink-0" />
                     Dashboard
                   </Link>
                 </li>
                 <li>
+                  <Link
+                    to="/dashboard/announcements"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-base-content hover:bg-club-100/70 hover:text-primary transition"
+                  >
+                    <Bell className="w-4 h-4 text-ink-muted shrink-0" />
+                    Announcements
+                  </Link>
+                </li>
+
+                {/* Role-specific quick links */}
+                {quickLinks.map((item) => (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-base-content hover:bg-club-100/70 hover:text-primary transition"
+                    >
+                      <item.icon className="w-4 h-4 text-ink-muted shrink-0" />
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+
+                {/* Sign out */}
+                <li className="mt-1.5 pt-1.5 border-t border-base-200">
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex items-center gap-2 text-error hover:bg-error/10"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-error hover:bg-error/10 transition cursor-pointer"
                   >
-                    <LogOut className="w-4 h-4" />
+                    <LogOut className="w-4 h-4 shrink-0" />
                     Sign out
                   </button>
                 </li>
