@@ -41,10 +41,10 @@ const DashboardLayout = () => {
   };
 
   const navLinkClass = ({ isActive }) =>
-    `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+    `flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-medium transition-colors ${
       isActive
-        ? "bg-accent text-accent-content shadow-xs"
-        : "text-base-content/75 hover:bg-base-200 hover:text-base-content"
+        ? "bg-primary text-white shadow-xs"
+        : "text-base-content/75 hover:bg-club-100/70 hover:text-primary"
     }`;
 
   return (
@@ -67,7 +67,7 @@ const DashboardLayout = () => {
             <img src={athletedHub} alt="SportsHub" className="h-7 w-auto" />
           </Link>
 
-          <span className="text-[11px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md bg-club-100 text-primary capitalize">
+          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-club-100 border border-club-200 text-primary capitalize">
             {roleLoading ? "…" : role}
           </span>
         </header>
@@ -276,7 +276,7 @@ const DashboardLayout = () => {
             <button
               type="button"
               onClick={handleLogout}
-              className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border border-base-300 bg-white text-xs font-semibold text-base-content hover:text-error hover:border-error/40 transition cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-full border border-base-300 bg-white text-xs font-semibold text-base-content hover:text-error hover:border-error/40 transition cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               Sign out

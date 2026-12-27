@@ -38,13 +38,13 @@ const PaymentHistory = () => {
           </p>
         </div>
 
-        <div className="inline-flex p-1 rounded-xl border border-base-300 bg-base-200/70 self-start sm:self-auto">
+        <div className="inline-flex p-1 rounded-full border border-base-300 bg-base-200/70 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setIsCardView(false)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
               !isCardView
-                ? "bg-white text-base-content shadow-xs"
+                ? "bg-primary text-white shadow-xs"
                 : "text-ink-muted hover:text-base-content"
             }`}
           >
@@ -54,9 +54,9 @@ const PaymentHistory = () => {
           <button
             type="button"
             onClick={() => setIsCardView(true)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
               isCardView
-                ? "bg-white text-base-content shadow-xs"
+                ? "bg-primary text-white shadow-xs"
                 : "text-ink-muted hover:text-base-content"
             }`}
           >

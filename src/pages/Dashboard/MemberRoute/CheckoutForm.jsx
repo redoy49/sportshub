@@ -156,7 +156,7 @@ const CheckoutForm = () => {
         <button
           type="submit"
           disabled={!stripe || loading || !clientSecret}
-          className="w-full h-11 rounded-xl club-btn-primary text-sm font-semibold cursor-pointer"
+          className="w-full h-11 rounded-full club-btn-primary text-sm font-semibold cursor-pointer"
         >
           {loading ? "Processing..." : `Pay ${formatCurrency(booking.price)}`}
         </button>

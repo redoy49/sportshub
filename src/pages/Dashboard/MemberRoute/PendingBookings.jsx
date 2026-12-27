@@ -112,7 +112,7 @@ const PendingBookings = () => {
                       type="button"
                       onClick={() => handleCancel(booking._id)}
                       disabled={cancelMutation.isPending}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-base-300 bg-white text-error hover:bg-error/10 cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full border border-base-300 bg-white text-error hover:bg-error/10 cursor-pointer disabled:opacity-50"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Cancel
