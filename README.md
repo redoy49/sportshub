@@ -1,139 +1,77 @@
-# SportsHub — Sports Club Management & Court Booking System
+# SportsHub
 
-**SportsHub** is a single sports club management and court booking platform built for commercial indoor/outdoor clubs (such as badminton, tennis, basketball, and squash venues — similar to real-world turf and club rental businesses).
+SportsHub is the frontend web app for a single sports club booking system. It lets club owners list their own badminton, tennis, basketball, and squash courts, approve hourly booking requests, run promo codes, and track revenue. Players check open slots, send a booking request, and pay online through Stripe after an admin approves it.
 
-Instead of juggling phone calls, paper logs, and group chats, club owners manage facilities, approve hourly slot reservations, run promo coupons, and track revenue from one dashboard — while players browse live availability, book slots online, and pay securely after approval.
+The backend API lives in a separate repo: [sportshub-server](https://github.com/redoy49/sportshub-server).
 
----
+Live site: https://athletohub.web.app/
 
-## Live Demo
+Demo admin account: `sportshub@gmail.com` / `sportshub`
 
-- **Live Website:** https://athletohub.web.app/
-- **Admin Demo Credentials:**
-  - Email: `sportshub@gmail.com`
-  - Password: `sportshub`
+## How booking works
 
----
-
-## How It Works (Booking & Revenue Flow)
-
-SportsHub operates as a **direct-to-club booking system**: the club owner (Admin) lists their own courts with hourly rates and time slots, and players reserve those slots online.
+This is not a marketplace where random owners list venues. One club owns the courts, and groups book them by the hour.
 
 ```mermaid
 flowchart LR
-  A["Player browses /courts"] --> B["Selects date & slots via Calendar"]
-  B --> C["Submits booking request (Pending)"]
-  C --> D["Admin reviews & approves"]
-  D --> E["User becomes Club Member"]
-  E --> F["Member pays via Stripe + optional coupon"]
-  F --> G["Booking Confirmed & Revenue recorded"]
+  A["Player opens /courts"] --> B["Picks date and slots in calendar modal"]
+  B --> C["Sends booking request (pending)"]
+  C --> D["Admin approves request"]
+  D --> E["Player account becomes member"]
+  E --> F["Member pays via Stripe with optional coupon"]
+  F --> G["Booking confirmed and counted in revenue"]
 ```
 
-- **Whose courts?** The club owner's own courts (managed in Admin → *Manage Courts*).
-- **Who books?** Casual players, friend groups, office teams, coaches, and tournament squads looking for hourly floodlit/indoor slots.
-- **How revenue works:** Every confirmed booking fee (`৳ rate × selected slots`) is processed directly through Stripe and tracked in the Admin Revenue Analytics chart.
+## Roles
 
----
+- **Player (user):** Browses courts, sends booking requests, tracks or cancels pending requests, and reads club announcements.
+- **Member:** Unlocks after the first approved booking. Can pay for approved slots with Stripe, apply coupons, view confirmed bookings, and switch payment history between table and card views.
+- **Admin:** Sees revenue KPIs, booking status bars, a court breakdown donut chart, and a popular time slots bar chart. Handles booking approvals (single or bulk), court CRUD, coupons, members, users, announcements, and CSV exports.
 
-## Role-Based Capabilities
+## Main pages
 
-| Role | What they can do |
-| --- | --- |
-| **Player (User)** | Browse & filter courts, pick dates/slots in the calendar modal, submit booking requests, track/cancel pending requests, read club announcements. |
-| **Club Member** | Everything a Player can do (unlocked after first approved booking), plus Stripe checkout for approved bookings, coupon redemption, confirmed booking history, and payment receipts (table & card toggle). |
-| **Admin (Club Owner)** | Full dashboard with revenue KPIs, pending approval alerts, booking status breakdown, top booked court insight, CSV-exportable Recharts revenue chart, quick actions, booking approvals, court CRUD, coupon management, member/user directories with avatars, and club announcements. |
+- `/` Landing page with hero card stack, club story and stats rings, partner marquee, 3-step booking guide, Narsingdi dotted map, promo passes, testimonials, latest blog posts, and newsletter form.
+- `/courts` Filterable court catalog with URL-synced search, sport tabs, price sort, and a two-panel calendar plus time slot booking modal.
+- `/blogs/:id` Full article reader with a share link button, booking CTA, and related posts.
+- `/support` Searchable FAQ and contact form.
+- `/login` and `/register` Split-card auth screens powered by Firebase. Login redirects to `/dashboard` by default.
+- `/dashboard` Role-based workspace with lazy-loaded views so players do not download admin charting code (`recharts`).
 
----
+## Tech stack
 
-## Key Features
+React 19, Vite 7, React Router 7, Tailwind CSS v4, DaisyUI v5, TanStack Query v5, Axios, React Hook Form, Firebase Auth, Stripe, Recharts, Lucide React, Framer Motion, Dotted Map, Swiper, React Fast Marquee, React Hot Toast, and SweetAlert2.
 
-- **Interactive Court Booking (`/courts`)**
-  - Segmented sport category filter pills with live counts, search, price sort, and URL-synced query parameters (`?search=&type=&sort=&page=`).
-  - Sport-matched fallback photography and clickable inline time-slot previews.
-  - Two-panel booking modal featuring a custom zero-dependency **Booking Calendar** (circular selected date, today ring indicator, disabled past dates, month-sync reset) and multi-select **Pick a time** slot pills with live total breakdown.
-- **Editorial Marketing Pages**
-  - Hero with interactive card stack and quick sport filter pills.
-  - Club story with animated `OrbitRingStats` rolling gauges.
-  - Modernized partner logo marquee with seamless `autoFill` scrolling.
-  - 3-step *How booking works* strip, Narsingdi dotted `WorldMap` location card, perforated digital *Club Passes* promo tickets, rated testimonials marquee, dedicated **`/blogs/:id`** article reader page, newsletter section, and searchable **`/support`** FAQ.
-- **Cohesive Dashboards (`/dashboard`)**
-  - Role-based sidebar navigation, avatar dropdown with live role badge & real quick links, and lazy-split role views (`UserProfile`, `MemberProfile`, `AdminProfile`) so players never download admin charting bundles (`recharts`).
-  - Conditional action banners (pending approvals for admins, unpaid approved bookings for members, pending requests for players) and latest club announcement cards.
-- **Performance & Accessibility**
-  - Route-level `React.lazy` + `Suspense` code-splitting with explicit catch-all 404 route.
-  - Optimized `.webp` imagery (`basketball.webp`, `tennis.webp`, `squash.webp`).
-  - Native `<dialog closedby="any">` modals, semantic headings, keyboard-accessible tables, and `prefers-reduced-motion` support.
+## Local setup
 
----
+```bash
+git clone https://github.com/redoy49/sportshub.git
+cd sportshub
+npm install
+```
 
-## Design System (Club Pine)
+Create a `.env` file in the project root with your Firebase and Stripe keys (`VITE_FIREBASE_*`, `VITE_STRIPE_PUBLISHABLE_KEY`, and optionally `VITE_API_URL` if you want to point at a local server instead of `https://sportshub-nine.vercel.app`).
 
-- **Primary Accent:** `#4F8A4F` (hover `#3F7240`)
-- **Soft Accent / Lime:** `#DFF2B0` / `#E8F5DC`
-- **Dark Surface:** `#0F172A` (Footer, PageHeader banners, auth side panels, featured pass)
-- **Canvas & Borders:** `#FBFBF9` canvas, `#FFFFFF` cards, `#E2E8E2` hairlines
-- **Typography:** `Outfit` (display headings) + `Figtree` (body/UI) + `tabular-nums` for prices/dates
-- **Component Style:** `rounded-full` primary/secondary buttons, `rounded-2xl`/`rounded-3xl` cards with subtle linear gradients and `shadow-xs`.
+```bash
+npm run dev      # start dev server
+npm run lint     # run ESLint
+npm run build    # production build
+```
 
----
-
-## Tech Stack
-
-- **Frontend:** React 19, Vite 7, React Router 7, Tailwind CSS v4, DaisyUI v5
-- **State & Data:** TanStack Query v5, Axios (with Firebase token interceptor), React Hook Form
-- **Payments & Auth:** Firebase Authentication, Stripe (`@stripe/react-stripe-js`)
-- **UI & Visualization:** Lucide React, Recharts, Framer Motion, Dotted Map, Swiper, React Fast Marquee, React Hot Toast, SweetAlert2
-- **Backend (Separate Service):** Node.js, Express, MongoDB REST API
-
----
-
-## Local Setup
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/redoy49/sportshub.git
-   cd sportshub
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Configure environment variables:**
-   Create a `.env` file in the project root with your Firebase and Stripe keys (`VITE_FIREBASE_*`, `VITE_STRIPE_PK`, etc.).
-
-4. **Start the dev server:**
-   ```bash
-   npm run dev
-   ```
-
-5. **Lint & build:**
-   ```bash
-   npm run lint
-   npm run build
-   ```
-
----
-
-## Project Structure
+## Folder layout
 
 ```text
 src/
-├── assets/          # Optimized local images (.webp, .avif, .jpg, .svg)
-├── components/      # Shared UI (Navbar, Footer, PageHeader, BookingCalendar, WorldMap, OrbitRingStats)
-├── context/         # Firebase Auth provider & context
-├── data/            # Shared static blog posts
-├── hooks/           # useAuth, useRole, useAxios, useAxiosSecure, useAnnouncements
-├── layouts/         # RootLayout & DashboardLayout
-├── pages/
-│   ├── Blog/        # BlogDetails (/blogs/:id)
-│   ├── Courts/      # CourtsPage (/courts)
-│   ├── Dashboard/   # AdminRoute, MemberRoute, UserRoute, DashboardHome, common
-│   ├── Home/        # Landing page sections
-│   ├── Login/       # Split-card sign in (redirects to /dashboard)
-│   ├── Register/    # Split-card registration
-│   └── Support/     # Searchable FAQ & contact desk (/support)
-├── routes/          # AppRoutes, PrivateRoute, AdminRoute, MemberRoute
-└── utils/           # Currency (৳) and safe date formatters
+├── assets/       # Local images (.webp, .avif, .jpg, .svg)
+├── components/   # Navbar, Footer, PageHeader, BookingCalendar, BulkActionBar, WorldMap, OrbitRingStats
+├── context/      # Firebase auth context and provider
+├── data/         # Blog article data
+├── hooks/        # useAuth, useRole, useAxios, useAxiosSecure, useAnnouncements
+├── layouts/      # RootLayout and DashboardLayout
+├── pages/        # Home, Courts, Blog, Support, Login, Register, Dashboard, Error/Forbidden
+├── routes/       # AppRoutes and Private/Member/Admin guards
+└── utils/        # Currency, date, and CSV download helpers
 ```
+
+## Design notes
+
+The UI uses a small light palette with `#4F8A4F` as the primary green, `#3F7240` on hover, `#DFF2B0` for soft accents, and `#0F172A` for dark headers and the footer. Display headings use Outfit, body text uses Figtree, and buttons use pill corners (`rounded-full`) across public and dashboard screens.
