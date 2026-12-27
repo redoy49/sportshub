@@ -1,8 +1,7 @@
-import React from "react";
+import { Megaphone } from "lucide-react";
 import useAnnouncements from "../../../hooks/useAnnouncements";
-import { FaBullhorn } from "react-icons/fa";
-import { format } from "date-fns";
 import LoadingSpinner from "../../../components/LoadingSpinner";
+import { formatDateTime } from "../../../utils/formatters";
 
 const Announcements = () => {
   const {
@@ -12,63 +11,53 @@ const Announcements = () => {
     error,
   } = useAnnouncements();
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center py-10">
-        <LoadingSpinner />
-      </div>
-    );
-  }
+  if (isLoading) return <LoadingSpinner inline />;
 
   if (isError) {
     return (
-      <div className="text-center text-red-600 mt-6">
+      <div className="club-card p-8 text-center text-sm text-error">
         Failed to load announcements: {error.message}
       </div>
     );
   }
 
+  const list = Array.isArray(announcements) ? announcements : [];
+
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-        Club Announcements
-      </h2>
-
-      {/* Table */}
-      <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-x-auto">
-        <table className="table w-full">
-          <thead className="bg-[#E8F5BD]/40 text-gray-700 text-sm font-medium">
-            <tr>
-              <th>#</th>
-              <th>Announcement</th>
-              <th>Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            {announcements.length > 0 ? (
-              announcements.map((a, index) => (
-                <tr key={a._id} className="hover:bg-[#E8F5BD]/30 transition">
-                  <td className="text-gray-500 font-medium">{index + 1}</td>
-                  <td className="text-gray-700">{a.text}</td>
-                  <td className="text-gray-500 text-sm">
-                    {format(new Date(a.createdAt), "PPP p")}
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td
-                  colSpan="3"
-                  className="text-center py-6 text-gray-500 italic"
-                >
-                  No announcements yet.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+      <div>
+        <h1 className="font-display text-2xl font-bold text-base-content">
+          Club announcements
+        </h1>
+        <p className="text-sm text-ink-muted">
+          Latest schedules, events, and notices from club admins.
+        </p>
       </div>
+
+      {list.length === 0 ? (
+        <div className="club-card p-10 text-center text-sm text-ink-muted">
+          <Megaphone className="w-7 h-7 mx-auto mb-2 text-ink-muted/70" />
+          No announcements posted yet.
+        </div>
+      ) : (
+        <div className="grid gap-3">
+          {list.map((a) => (
+            <article key={a._id} className="club-card p-5 flex items-start gap-4">
+              <div className="w-10 h-10 rounded-xl bg-club-100 border border-club-200 flex items-center justify-center shrink-0">
+                <Megaphone className="w-4 h-4 text-primary" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm sm:text-base text-base-content leading-relaxed break-words">
+                  {a.text}
+                </p>
+                <p className="text-xs text-ink-muted mt-1.5 tabular-nums">
+                  {formatDateTime(a.createdAt)}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

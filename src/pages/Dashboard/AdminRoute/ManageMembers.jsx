@@ -1,15 +1,11 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import useAxiosSecure from "../../../hooks/useAxiosSecure";
-import toast from "react-hot-toast";
-import LoadingSpinner from "../../../components/LoadingSpinner";
+import { Search, Trash2 } from "lucide-react";
 import Swal from "sweetalert2";
-import { FaSearch } from "react-icons/fa";
-
-const fetchMembers = async (axiosSecure) => {
-  const res = await axiosSecure.get("/members");
-  return res.data;
-};
+import toast from "react-hot-toast";
+import useAxiosSecure from "../../../hooks/useAxiosSecure";
+import LoadingSpinner from "../../../components/LoadingSpinner";
+import { formatDate } from "../../../utils/formatters";
 
 const ManageMembers = () => {
   const axiosSecure = useAxiosSecure();
@@ -23,7 +19,10 @@ const ManageMembers = () => {
     error,
   } = useQuery({
     queryKey: ["members"],
-    queryFn: () => fetchMembers(axiosSecure),
+    queryFn: async () => {
+      const res = await axiosSecure.get("/members");
+      return Array.isArray(res.data) ? res.data : [];
+    },
   });
 
   const deleteMutation = useMutation({
@@ -33,9 +32,9 @@ const ManageMembers = () => {
     onSuccess: () => {
       Swal.fire({
         title: "Deleted",
-        text: "Member has been removed",
+        text: "Member has been removed.",
         icon: "success",
-        confirmButtonColor: "#84B179",
+        confirmButtonColor: "#5e8c53",
       });
       queryClient.invalidateQueries({ queryKey: ["members"] });
     },
@@ -45,61 +44,67 @@ const ManageMembers = () => {
   const handleDelete = (id) => {
     Swal.fire({
       title: "Delete member?",
-      text: "This action cannot be undone",
+      text: "This action cannot be undone.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#84B179",
-      cancelButtonColor: "#d1d5db",
+      confirmButtonColor: "#bf3b2e",
+      cancelButtonColor: "#526056",
       confirmButtonText: "Delete",
     }).then((result) => {
-      if (result.isConfirmed) {
-        deleteMutation.mutate(id);
-      }
+      if (result.isConfirmed) deleteMutation.mutate(id);
     });
   };
 
+  const q = search.trim().toLowerCase();
   const filteredMembers = members.filter((member) =>
-    `${member.name} ${member.email}`
-      .toLowerCase()
-      .includes(search.toLowerCase()),
+    `${member.name || ""} ${member.email || ""}`.toLowerCase().includes(q)
   );
 
   return (
-    <div className="max-w-full mx-auto border border-gray-200 px-5 py-6 rounded-xl bg-white">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-        <h2 className="text-xl font-semibold text-gray-900">Manage Members</h2>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-base-content">
+            Manage members
+          </h1>
+          <p className="text-sm text-ink-muted tabular-nums">
+            {filteredMembers.length}{" "}
+            {filteredMembers.length === 1 ? "member" : "members"}
+          </p>
+        </div>
 
-        {/* Search */}
-        <div className="relative w-full md:w-72">
+        <label className="relative w-full sm:w-72">
+          <span className="sr-only">Search members</span>
+          <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
-            type="text"
+            type="search"
             placeholder="Search member..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-full border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#84B179]/30 focus:border-[#84B179]"
+            className="w-full h-10 pl-10 pr-4 rounded-xl border border-base-300 bg-white text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
-
-          <FaSearch
-            size={14}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-          />
-        </div>
+        </label>
       </div>
 
-      {/* Content */}
       {isLoading ? (
-        <div className="flex justify-center py-10">
-          <LoadingSpinner />
-        </div>
+        <LoadingSpinner inline />
       ) : isError ? (
-        <p className="text-center text-red-500">Error: {error.message}</p>
+        <div className="club-card p-8 text-center text-sm text-error">
+          Error: {error.message}
+        </div>
       ) : filteredMembers.length === 0 ? (
-        <p className="text-center text-gray-400 py-10">No members found</p>
+        <div className="club-card p-10 text-center text-sm text-ink-muted">
+          No members found.
+        </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Members table"
+          className="club-table-wrap"
+        >
           <table className="table w-full">
-            <thead className="bg-[#E8F5BD]/60 text-sm font-semibold text-gray-700">
+            <thead className="bg-base-200/80 text-base-content/80 text-xs uppercase tracking-wide sticky top-0 z-10">
               <tr>
                 <th>#</th>
                 <th>Name</th>
@@ -108,29 +113,28 @@ const ManageMembers = () => {
                 <th className="text-center">Action</th>
               </tr>
             </thead>
-
             <tbody>
               {filteredMembers.map((member, index) => (
-                <tr
-                  key={member._id}
-                  className="hover:bg-[#E8F5BD]/30 transition"
-                >
-                  <td className="text-gray-500">{index + 1}</td>
-
-                  <td className="font-medium text-gray-800">{member.name}</td>
-
-                  <td className="text-gray-600">{member.email}</td>
-
-                  <td className="text-gray-500">
-                    {new Date(member.createdAt).toLocaleDateString()}
+                <tr key={member._id} className="hover:bg-club-50/70 transition-colors">
+                  <td className="text-ink-muted tabular-nums">{index + 1}</td>
+                  <td className="font-medium text-base-content whitespace-nowrap">
+                    {member.name || "—"}
                   </td>
-
+                  <td className="text-ink-muted break-all min-w-[200px]">
+                    {member.email || "—"}
+                  </td>
+                  <td className="text-ink-muted text-sm tabular-nums whitespace-nowrap">
+                    {formatDate(member.createdAt)}
+                  </td>
                   <td className="text-center">
                     <button
+                      type="button"
                       onClick={() => handleDelete(member._id)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-medium text-white bg-[#84B179] hover:bg-[#6F9F62] transition"
+                      disabled={deleteMutation.isPending}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-base-300 bg-white text-error hover:bg-error/10 hover:border-error/40 transition cursor-pointer disabled:opacity-50"
                     >
-                      {deleteMutation.isPending ? "Deleting..." : "Delete"}
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Remove
                     </button>
                   </td>
                 </tr>

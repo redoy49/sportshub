@@ -1,54 +1,58 @@
-import React, { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import useAuth from "../../../hooks/useAuth";
 import LoadingSpinner from "../../../components/LoadingSpinner";
+import { formatCurrency, formatDate } from "../../../utils/formatters";
 
 const ConfirmedBookings = () => {
-  const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
-
   const axiosSecure = useAxiosSecure();
   const { user } = useAuth();
 
-  useEffect(() => {
-    const fetchConfirmedBookings = async () => {
-      try {
-        setLoading(true);
-        const res = await axiosSecure.get(
-          `/bookings/confirmed?email=${user.email}`
-        );
-        setBookings(res.data);
-      } catch (error) {
-        console.error("Failed to load confirmed bookings", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (user?.email) fetchConfirmedBookings();
-  }, [axiosSecure, user?.email]);
+  const {
+    data: bookings = [],
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["confirmed-bookings", user?.email],
+    enabled: !!user?.email,
+    queryFn: async () => {
+      const res = await axiosSecure.get("/bookings/confirmed", {
+        params: { email: user.email },
+      });
+      return Array.isArray(res.data) ? res.data : [];
+    },
+  });
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <h2 className="text-2xl font-bold text-gray-800">
-        Confirmed Bookings
-      </h2>
+      <div>
+        <h1 className="font-display text-2xl font-bold text-base-content">
+          Confirmed bookings
+        </h1>
+        <p className="text-sm text-ink-muted">
+          Paid and locked-in court sessions.
+        </p>
+      </div>
 
-      {/* Table */}
-      <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-x-auto">
-        {loading ? (
-          <div className="flex justify-center py-10">
-            <LoadingSpinner />
-          </div>
-        ) : bookings.length === 0 ? (
-          <div className="py-10 text-center text-gray-500 italic">
-            No confirmed bookings found.
-          </div>
-        ) : (
+      {isLoading ? (
+        <LoadingSpinner inline />
+      ) : isError ? (
+        <div className="club-card p-8 text-center text-sm text-error">
+          Failed to load confirmed bookings.
+        </div>
+      ) : bookings.length === 0 ? (
+        <div className="club-card p-10 text-center text-sm text-ink-muted">
+          No confirmed bookings yet.
+        </div>
+      ) : (
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Confirmed bookings table"
+          className="club-table-wrap"
+        >
           <table className="table w-full">
-            {/* Head */}
-            <thead className="bg-[#E8F5BD]/40 text-gray-700 text-sm font-medium">
+            <thead className="bg-base-200/80 text-base-content/80 text-xs uppercase tracking-wide sticky top-0 z-10">
               <tr>
                 <th>#</th>
                 <th>Court</th>
@@ -58,45 +62,33 @@ const ConfirmedBookings = () => {
                 <th>Status</th>
               </tr>
             </thead>
-
-            {/* Body */}
             <tbody>
               {bookings.map((booking, index) => (
-                <tr
-                  key={booking._id}
-                  className="hover:bg-[#E8F5BD]/30 transition"
-                >
-                  <td className="text-gray-500 font-medium">
-                    {index + 1}
+                <tr key={booking._id} className="hover:bg-club-50/70 transition-colors">
+                  <td className="text-ink-muted tabular-nums">{index + 1}</td>
+                  <td className="font-medium text-base-content whitespace-nowrap">
+                    {booking.courtName || "—"}
                   </td>
-
-                  <td className="text-gray-700">
-                    {booking.courtName}
+                  <td className="text-ink-muted text-sm tabular-nums whitespace-nowrap">
+                    {formatDate(booking.date)}
                   </td>
-
-                  <td className="text-gray-500">
-                    {new Date(booking.date).toLocaleDateString()}
-                  </td>
-
-                  <td className="text-gray-700">
+                  <td className="text-ink-muted text-sm">
                     {booking.slots?.join(", ") || "N/A"}
                   </td>
-
-                  <td className="text-[#84B179] font-semibold">
-                    ৳{booking.price}
+                  <td className="text-primary font-semibold tabular-nums whitespace-nowrap">
+                    {formatCurrency(booking.price)}
                   </td>
-
                   <td>
-                    <span className="px-3 py-1 text-xs rounded-full bg-[#E8F5BD]/60 text-[#6F9F62] font-medium capitalize">
-                      {booking.status}
+                    <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-accent text-accent-content capitalize whitespace-nowrap">
+                      {booking.status || "confirmed"}
                     </span>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

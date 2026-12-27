@@ -1,111 +1,114 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Search } from "lucide-react";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import LoadingSpinner from "../../../components/LoadingSpinner";
-import { FaSearch } from "react-icons/fa";
+import { formatCurrency, formatDate } from "../../../utils/formatters";
 
 const ManageBookings = () => {
-  const [bookings, setBookings] = useState([]);
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
   const axiosSecure = useAxiosSecure();
 
-  useEffect(() => {
-    const fetchBookings = async () => {
-      try {
-        setLoading(true);
-        const query = search ? `?title=${search}` : "";
-        const res = await axiosSecure.get(`/bookings/confirmed${query}`);
-        setBookings(res.data);
-      } catch (err) {
-        console.error("Error loading confirmed bookings:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const { data: bookings = [], isLoading, isError } = useQuery({
+    queryKey: ["admin-confirmed-bookings"],
+    queryFn: async () => {
+      const res = await axiosSecure.get("/bookings/confirmed");
+      return Array.isArray(res.data) ? res.data : [];
+    },
+  });
 
-    fetchBookings();
-  }, [axiosSecure, search]);
-
+  const q = search.trim().toLowerCase();
   const filteredBookings = bookings.filter((booking) =>
-    booking.courtName.toLowerCase().includes(search.toLowerCase())
+    `${booking.courtName || ""} ${booking.userEmail || ""}`
+      .toLowerCase()
+      .includes(q)
   );
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-base-content">
+            Confirmed bookings
+          </h1>
+          <p className="text-sm text-ink-muted tabular-nums">
+            {filteredBookings.length}{" "}
+            {filteredBookings.length === 1 ? "booking" : "bookings"}
+          </p>
+        </div>
 
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <h2 className="text-xl font-semibold text-gray-900">
-          Manage Confirmed Bookings
-        </h2>
-
-        {/* Search */}
-        <div className="relative w-full md:w-72">
+        <label className="relative w-full sm:w-72">
+          <span className="sr-only">Search confirmed bookings</span>
+          <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
-            type="text"
-            placeholder="Search by court..."
+            type="search"
+            placeholder="Search court or email..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-full border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#84B179]/30 focus:border-[#84B179]"
+            className="w-full h-10 pl-10 pr-4 rounded-xl border border-base-300 bg-white text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
-          <FaSearch
-            size={15}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-          />
+        </label>
+      </div>
+
+      {isLoading ? (
+        <LoadingSpinner inline />
+      ) : isError ? (
+        <div className="club-card p-8 text-center text-sm text-error">
+          Failed to load confirmed bookings.
         </div>
-      </div>
-
-      {/* Table */}
-      <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-        {loading ? (
-          <div className="flex justify-center py-10">
-            <LoadingSpinner />
-          </div>
-        ) : filteredBookings.length === 0 ? (
-          <div className="py-10 text-center text-gray-500">No bookings found</div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="table w-full">
-              {/* Head */}
-              <thead className="bg-[#E8F5BD]/40 text-gray-700 text-sm">
-                <tr>
-                  <th>#</th>
-                  <th>Court</th>
-                  <th>Date</th>
-                  <th>Slot</th>
-                  <th>Email</th>
-                  <th>Price</th>
-                  <th>Status</th>
+      ) : filteredBookings.length === 0 ? (
+        <div className="club-card p-10 text-center text-sm text-ink-muted">
+          No confirmed bookings found.
+        </div>
+      ) : (
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Confirmed bookings table"
+          className="club-table-wrap"
+        >
+          <table className="table w-full">
+            <thead className="bg-base-200/80 text-base-content/80 text-xs uppercase tracking-wide sticky top-0 z-10">
+              <tr>
+                <th>#</th>
+                <th>Court</th>
+                <th>Date</th>
+                <th>Slot</th>
+                <th>Email</th>
+                <th>Price</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredBookings.map((booking, index) => (
+                <tr key={booking._id} className="hover:bg-club-50/70 transition-colors">
+                  <td className="text-ink-muted tabular-nums">{index + 1}</td>
+                  <td className="font-medium text-base-content whitespace-nowrap">
+                    {booking.courtName || "—"}
+                  </td>
+                  <td className="text-ink-muted text-sm tabular-nums whitespace-nowrap">
+                    {formatDate(booking.date)}
+                  </td>
+                  <td className="text-ink-muted text-sm">
+                    {booking.slots?.join(", ") || "N/A"}
+                  </td>
+                  <td className="text-ink-muted text-sm break-all min-w-[180px]">
+                    {booking.userEmail || "—"}
+                  </td>
+                  <td className="text-primary font-semibold tabular-nums whitespace-nowrap">
+                    {formatCurrency(booking.price)}
+                  </td>
+                  <td>
+                    <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-accent text-accent-content capitalize whitespace-nowrap">
+                      {booking.status || "confirmed"}
+                    </span>
+                  </td>
                 </tr>
-              </thead>
-
-              {/* Body */}
-              <tbody>
-                {filteredBookings.map((booking, index) => (
-                  <tr
-                    key={booking._id}
-                    className="hover:bg-[#E8F5BD]/30 transition"
-                  >
-                    <td className="text-gray-500">{index + 1}</td>
-                    <td className="text-gray-700 font-medium">{booking.courtName}</td>
-                    <td className="text-gray-600 text-sm">
-                      {new Date(booking.date).toLocaleDateString()}
-                    </td>
-                    <td className="text-gray-600 text-sm">{booking.slots?.join(", ") || "N/A"}</td>
-                    <td className="text-gray-600 text-sm">{booking.userEmail}</td>
-                    <td className="text-[#84B179] font-semibold">${booking.price}</td>
-                    <td className="flex justify-center">
-                      <span className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#84B179] text-white capitalize">
-                        {booking.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 };
