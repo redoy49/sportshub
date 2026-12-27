@@ -161,6 +161,12 @@ const router = createBrowserRouter([
       },
     ],
   },
+
+  // Catch-all 404 route
+  {
+    path: "*",
+    element: <ErrorPage />,
+  },
 ]);
 
 export default router;
