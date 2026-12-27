@@ -3,8 +3,10 @@ import { useForm } from "react-hook-form";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Megaphone, Pencil, Trash2 } from "lucide-react";
 import Swal from "sweetalert2";
+import toast from "react-hot-toast";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import LoadingSpinner from "../../../components/LoadingSpinner";
+import { formatDateTime } from "../../../utils/formatters";
 
 const ManageAnnouncements = () => {
   const axiosSecure = useAxiosSecure();
@@ -37,6 +39,7 @@ const ManageAnnouncements = () => {
       reset();
       setEditing(null);
     },
+    onError: () => toast.error("Failed to save announcement"),
   });
 
   const { mutate: deleteAnnouncement } = useMutation({
@@ -45,6 +48,7 @@ const ManageAnnouncements = () => {
       queryClient.invalidateQueries({ queryKey: ["announcements"] });
       Swal.fire("Deleted", "Announcement deleted successfully.", "success");
     },
+    onError: () => toast.error("Failed to delete announcement"),
   });
 
   const onSubmit = (data) => saveAnnouncement({ text: data.text.trim() });
@@ -136,6 +140,7 @@ const ManageAnnouncements = () => {
               <tr>
                 <th>#</th>
                 <th>Announcement</th>
+                <th>Published</th>
                 <th className="text-center">Actions</th>
               </tr>
             </thead>
@@ -145,6 +150,9 @@ const ManageAnnouncements = () => {
                   <td className="text-ink-muted tabular-nums">{idx + 1}</td>
                   <td className="text-base-content font-medium break-words max-w-xl">
                     {a.text}
+                  </td>
+                  <td className="text-ink-muted text-xs tabular-nums whitespace-nowrap">
+                    {formatDateTime(a.createdAt)}
                   </td>
                   <td>
                     <div className="flex gap-2 justify-center">
