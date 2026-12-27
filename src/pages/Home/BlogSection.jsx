@@ -117,7 +117,7 @@ const BlogSection = () => {
             onClick={() => openPost(leadPost)}
             className="lg:col-span-6 club-card club-card-interactive overflow-hidden text-left flex flex-col cursor-pointer group"
           >
-            <div className="aspect-[16/10] w-full overflow-hidden bg-base-200">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-base-200">
               <img
                 src={leadPost.image}
                 alt={leadPost.title}
@@ -128,6 +128,9 @@ const BlogSection = () => {
                 }}
                 className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300"
               />
+              <span className="absolute top-3 left-3 bg-white/85 backdrop-blur-md text-base-content border border-white/60 px-2.5 py-1 text-xs rounded-full font-medium shadow-xs">
+                Featured story
+              </span>
             </div>
             <div className="p-6 flex-1 flex flex-col justify-between gap-4">
               <div>

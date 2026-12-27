@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, Mail, Phone, Clock, Send } from "lucide-react";
+import { ChevronDown, Mail, Phone, Clock, Send, Search } from "lucide-react";
 import toast from "react-hot-toast";
 import SectionTitle from "../../components/shared/SectionTitle";
 
@@ -38,7 +38,16 @@ const FAQ_DATA = [
 
 const SupportFAQ = () => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [faqSearch, setFaqSearch] = useState("");
   const [form, setForm] = useState({ name: "", email: "", message: "" });
+
+  const q = faqSearch.trim().toLowerCase();
+  const filteredFaqs = FAQ_DATA.filter(
+    (item) =>
+      !q ||
+      item.question.toLowerCase().includes(q) ||
+      item.answer.toLowerCase().includes(q)
+  );
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -49,47 +58,76 @@ const SupportFAQ = () => {
   return (
     <section className="pt-28 pb-20 bg-base-100">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
-        <SectionTitle
-          title="Support & frequently asked questions"
-          subtitle="Clear answers about bookings, approvals, coupons, and club hours."
-        />
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <SectionTitle
+              title="Support & frequently asked questions"
+              subtitle="Clear answers about bookings, approvals, coupons, and club hours."
+            />
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-accent text-accent-content text-xs font-semibold tabular-nums">
+              {filteredFaqs.length}{" "}
+              {filteredFaqs.length === 1 ? "answer" : "answers"}
+            </span>
+          </div>
+
+          <label className="relative block max-w-md">
+            <span className="sr-only">Search FAQs</span>
+            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              placeholder="Search questions (e.g. coupon, cancel)..."
+              value={faqSearch}
+              onChange={(e) => {
+                setFaqSearch(e.target.value);
+                setActiveIndex(0);
+              }}
+              className="w-full h-10 pl-10 pr-4 rounded-xl border border-base-300 bg-white text-sm shadow-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+        </div>
 
         <div className="grid lg:grid-cols-[1.25fr_0.95fr] gap-6 lg:gap-8 items-start">
           {/* FAQ Accordion */}
           <div className="space-y-3">
-            {FAQ_DATA.map((faq, index) => {
-              const isOpen = activeIndex === index;
-              return (
-                <div
-                  key={faq.question}
-                  className={`club-card overflow-hidden transition-colors ${
-                    isOpen ? "border-primary/60" : ""
-                  }`}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setActiveIndex(isOpen ? null : index)}
-                    className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer"
+            {filteredFaqs.length === 0 ? (
+              <div className="club-card p-8 text-center text-sm text-ink-muted">
+                No matching questions found. Send us a message using the form.
+              </div>
+            ) : (
+              filteredFaqs.map((faq, index) => {
+                const isOpen = activeIndex === index;
+                return (
+                  <div
+                    key={faq.question}
+                    className={`club-card overflow-hidden transition-colors ${
+                      isOpen ? "border-primary/60" : ""
+                    }`}
                   >
-                    <span className="font-medium text-base-content text-sm sm:text-base">
-                      {faq.question}
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-primary shrink-0 transition-transform duration-200 ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setActiveIndex(isOpen ? null : index)}
+                      className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer"
+                    >
+                      <span className="font-medium text-base-content text-sm sm:text-base">
+                        {faq.question}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-primary shrink-0 transition-transform duration-200 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
 
-                  {isOpen && (
-                    <div className="px-5 pb-5 text-sm text-ink-muted leading-relaxed border-t border-base-200 pt-3">
-                      {faq.answer}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                    {isOpen && (
+                      <div className="px-5 pb-5 text-sm text-ink-muted leading-relaxed border-t border-base-200 pt-3">
+                        {faq.answer}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
           </div>
 
           {/* Right Column Bento: Contact Form + Direct Desk Info */}

@@ -95,6 +95,22 @@ const PromotionSection = () => {
                   }`}
                 >
                   <div>
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span
+                        className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                          isFeatured
+                            ? "bg-white/10 text-accent"
+                            : "bg-club-100 text-success"
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isFeatured ? "bg-accent" : "bg-success"
+                          }`}
+                        />
+                        {isFeatured ? "Featured offer" : "Active promo"}
+                      </span>
+                    </div>
                     <p
                       className={`font-display text-4xl font-bold tabular-nums ${
                         isFeatured ? "text-accent" : "text-primary"
@@ -115,7 +131,11 @@ const PromotionSection = () => {
                     )}
                   </div>
 
-                  <div className="space-y-2.5">
+                  <div
+                    className={`space-y-2.5 pt-4 border-t border-dashed ${
+                      isFeatured ? "border-white/20" : "border-base-300"
+                    }`}
+                  >
                     <button
                       type="button"
                       onClick={() => handleCopy(code)}
