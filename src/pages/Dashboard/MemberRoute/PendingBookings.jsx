@@ -1,10 +1,11 @@
+import { Link } from "react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Trash2 } from "lucide-react";
+import { Trash2, ArrowRight } from "lucide-react";
 import Swal from "sweetalert2";
 import useAuth from "../../../hooks/useAuth";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import LoadingSpinner from "../../../components/LoadingSpinner";
-import { formatCurrency, formatDate } from "../../../utils/formatters";
+import { formatCurrency, formatDate, formatDateTime } from "../../../utils/formatters";
 
 const PendingBookings = () => {
   const { user } = useAuth();
@@ -72,8 +73,15 @@ const PendingBookings = () => {
           Failed to load bookings: {error?.message}
         </div>
       ) : pendingBookings.length === 0 ? (
-        <div className="club-card p-10 text-center text-sm text-ink-muted">
-          No pending bookings found.
+        <div className="club-card p-10 text-center space-y-4">
+          <p className="text-sm text-ink-muted">No pending bookings found.</p>
+          <Link
+            to="/courts"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full club-btn-primary text-xs font-semibold"
+          >
+            Book a court
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       ) : (
         <div
@@ -88,6 +96,8 @@ const PendingBookings = () => {
                 <th>Court</th>
                 <th>Date</th>
                 <th>Slot</th>
+                <th>Submitted</th>
+                <th>Status</th>
                 <th>Price</th>
                 <th className="text-center">Action</th>
               </tr>
@@ -103,6 +113,14 @@ const PendingBookings = () => {
                   </td>
                   <td className="text-ink-muted text-sm">
                     {booking.slots?.join(", ") || "N/A"}
+                  </td>
+                  <td className="text-ink-muted text-xs tabular-nums whitespace-nowrap">
+                    {formatDateTime(booking.createdAt)}
+                  </td>
+                  <td>
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning/15 text-warning-content border border-warning/30 text-xs font-semibold whitespace-nowrap">
+                      Awaiting approval
+                    </span>
                   </td>
                   <td className="text-primary font-semibold tabular-nums whitespace-nowrap">
                     {formatCurrency(booking.price)}

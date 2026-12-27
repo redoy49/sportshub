@@ -56,15 +56,28 @@ const ApprovedBookings = () => {
     });
   };
 
+  const totalDue = approvedBookings.reduce(
+    (sum, b) => sum + Number(b.price || 0),
+    0
+  );
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-base-content">
-          Approved bookings
-        </h1>
-        <p className="text-sm text-ink-muted">
-          Complete payment to lock in your confirmed court slot.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-base-content">
+            Approved bookings
+          </h1>
+          <p className="text-sm text-ink-muted">
+            Complete payment to lock in your confirmed court slot.
+          </p>
+        </div>
+
+        {approvedBookings.length > 0 && (
+          <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-accent text-accent-content text-xs font-semibold tabular-nums self-start sm:self-auto">
+            Total due: {formatCurrency(totalDue)}
+          </span>
+        )}
       </div>
 
       {isLoading ? (

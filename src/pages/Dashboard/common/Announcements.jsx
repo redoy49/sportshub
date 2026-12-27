@@ -41,21 +41,34 @@ const Announcements = () => {
         </div>
       ) : (
         <div className="grid gap-3">
-          {list.map((a) => (
-            <article key={a._id} className="club-card p-5 flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-club-100 border border-club-200 flex items-center justify-center shrink-0">
-                <Megaphone className="w-4 h-4 text-primary" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm sm:text-base text-base-content leading-relaxed break-words">
-                  {a.text}
-                </p>
-                <p className="text-xs text-ink-muted mt-1.5 tabular-nums">
-                  {formatDateTime(a.createdAt)}
-                </p>
-              </div>
-            </article>
-          ))}
+          {list.map((a) => {
+            const createdMs = new Date(a.createdAt).getTime();
+            const isNew =
+              Number.isFinite(createdMs) &&
+              Date.now() - createdMs < 3 * 86400000;
+            return (
+              <article key={a._id} className="club-card p-5 flex items-start gap-4">
+                <div className="w-10 h-10 rounded-xl bg-club-100 border border-club-200 flex items-center justify-center shrink-0">
+                  <Megaphone className="w-4 h-4 text-primary" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    {isNew && (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-accent text-accent-content text-[10px] font-semibold">
+                        New
+                      </span>
+                    )}
+                    <span className="text-xs text-ink-muted tabular-nums">
+                      {formatDateTime(a.createdAt)}
+                    </span>
+                  </div>
+                  <p className="text-sm sm:text-base text-base-content leading-relaxed break-words">
+                    {a.text}
+                  </p>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </div>
