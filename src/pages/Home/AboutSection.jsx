@@ -28,7 +28,7 @@ const AboutSection = () => {
         }}
       />
 
-      <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-14 lg:py-24 flex flex-col-reverse lg:flex-row items-center gap-12 lg:gap-16">
+      <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-14 lg:py-16 flex flex-col-reverse lg:flex-row items-center gap-10 lg:gap-14">
 
         {/* Image */}
         <div className="flex-1 w-full">

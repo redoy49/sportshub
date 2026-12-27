@@ -20,7 +20,7 @@ const NewsletterSection = () => {
   };
 
   return (
-    <section className="py-20 lg:py-28 bg-base-100">
+    <section className="py-14 lg:py-20 bg-base-100">
       <div className="max-w-[960px] mx-auto px-4 sm:px-6 text-center space-y-6">
         {/* Expressive Inline-Badge Display Headline */}
         <h2 className="font-display text-3xl sm:text-5xl lg:text-[3.5rem] font-bold text-[#0f172a] leading-[1.2] tracking-[-0.03em]">

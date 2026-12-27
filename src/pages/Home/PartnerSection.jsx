@@ -33,7 +33,7 @@ const PARTNERS = [
 
 const PartnerSection = () => {
   return (
-    <section className="py-12 lg:py-14 bg-base-100">
+    <section className="py-8 lg:py-10 bg-base-100">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         <div
           className="rounded-3xl border border-base-300/80 py-8 sm:py-9 px-4 sm:px-8 shadow-xs overflow-hidden"

@@ -44,7 +44,7 @@ const PromotionSection = () => {
   return (
     <section
       id="promotions"
-      className="scroll-mt-16 py-20 lg:py-24 bg-[#f2f6ef]/70 border-y border-base-300/70"
+      className="scroll-mt-16 py-14 lg:py-16 bg-[#f2f6ef]/70 border-y border-base-300/70"
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
         {/* Header */}
