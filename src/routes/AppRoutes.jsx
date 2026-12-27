@@ -12,6 +12,9 @@ import ErrorPage from "../pages/ErrorPage/ErrorPage";
 const Home = lazy(() => import("../pages/Home/Home"));
 const Login = lazy(() => import("../pages/Login/Login"));
 const Register = lazy(() => import("../pages/Register/Register"));
+const ResetPassword = lazy(() =>
+  import("../pages/ResetPassword/ResetPassword")
+);
 const Forbidden = lazy(() => import("../pages/Forbidden/Forbidden"));
 const Support = lazy(() => import("../pages/Support/Support"));
 const CourtsPage = lazy(() => import("../pages/Courts/CourtsPage"));
@@ -90,6 +93,11 @@ const router = createBrowserRouter([
   {
     path: "/register",
     element: withSuspense(<Register />),
+    errorElement: <ErrorPage />,
+  },
+  {
+    path: "/reset-password",
+    element: withSuspense(<ResetPassword />),
     errorElement: <ErrorPage />,
   },
 

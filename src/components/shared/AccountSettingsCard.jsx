@@ -48,11 +48,17 @@ const AccountSettingsCard = ({ initialName = "" }) => {
     }
   };
 
+  const hasPasswordProvider = !!user?.providerData?.some(
+    (p) => p.providerId === "password"
+  );
+
   const handlePasswordReset = async () => {
     if (!user?.email) return;
     try {
       setSendingReset(true);
-      await sendPasswordResetEmail(auth, user.email);
+      await sendPasswordResetEmail(auth, user.email, {
+        url: `${window.location.origin}/login`,
+      });
       toast.success("Password reset link sent to your email");
     } catch {
       toast.error("Could not send password reset email");
@@ -105,15 +111,22 @@ const AccountSettingsCard = ({ initialName = "" }) => {
 
       {/* Security & quick copy actions */}
       <div className="pt-4 border-t border-base-200 flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
-          onClick={handlePasswordReset}
-          disabled={sendingReset}
-          className="h-9 inline-flex items-center gap-1.5 px-4 rounded-full border border-base-300 bg-white text-xs font-semibold text-base-content hover:border-primary/50 hover:text-primary transition cursor-pointer disabled:opacity-50"
-        >
-          <KeyRound className="w-3.5 h-3.5" />
-          {sendingReset ? "Sending..." : "Reset password"}
-        </button>
+        {hasPasswordProvider ? (
+          <button
+            type="button"
+            onClick={handlePasswordReset}
+            disabled={sendingReset}
+            className="h-9 inline-flex items-center gap-1.5 px-4 rounded-full border border-base-300 bg-white text-xs font-semibold text-base-content hover:border-primary/50 hover:text-primary transition cursor-pointer disabled:opacity-50"
+          >
+            <KeyRound className="w-3.5 h-3.5" />
+            {sendingReset ? "Sending..." : "Reset password"}
+          </button>
+        ) : (
+          <span className="h-9 inline-flex items-center gap-1.5 px-4 rounded-full bg-base-200/70 text-xs font-medium text-ink-muted">
+            <KeyRound className="w-3.5 h-3.5" />
+            Managed by Google
+          </span>
+        )}
 
         <button
           type="button"
