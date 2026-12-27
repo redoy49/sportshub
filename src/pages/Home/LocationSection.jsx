@@ -1,106 +1,85 @@
-import React from "react";
-import SectionTitle from "../../components/shared/SectionTitle";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
+import { MapPin, Phone, Mail, Clock, ExternalLink } from "lucide-react";
 import "leaflet/dist/leaflet.css";
+import SectionTitle from "../../components/shared/SectionTitle";
 
-const position = [23.9322, 90.7151];
+const POSITION = [23.9322, 90.7151];
+
+const DETAILS = [
+  { icon: MapPin, label: "Address", value: "Narsingdi Sports City, Dhaka, Bangladesh" },
+  { icon: Clock, label: "Opening hours", value: "Daily · 6:00 AM – 11:00 PM" },
+  { icon: Phone, label: "Phone", value: "+880 1234 567 890" },
+  { icon: Mail, label: "Email", value: "info@sportshub.com" },
+];
 
 const LocationSection = () => {
   return (
-    <section className="relative bg-white py-24 overflow-hidden">
-
-      {/* Soft Glow Background */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 35%, rgba(162,203,139,0.20) 0%, rgba(199,234,187,0.10) 30%, transparent 65%)",
-        }}
-      />
-
-      <div className="relative z-10 max-w-[1600px] mx-auto px-5 lg:px-8 xl:px-[8%]">
-
+    <section className="py-20 lg:py-24 bg-base-100">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
         <SectionTitle
-          title="Visit Our Club"
-          subtitle="Find us and plan your next game with confidence"
+          title="Visit our club"
+          subtitle="Easy parking, shaded courtside seating, and convenient evening access."
         />
 
-        <div className="grid lg:grid-cols-[2fr_1fr] gap-8 mt-14 items-stretch">
-
-          {/* MAP */}
-          <div className="rounded-2xl overflow-hidden border border-gray-200 h-[440px]">
+        <div className="grid lg:grid-cols-[1.55fr_1fr] gap-5 items-stretch">
+          {/* Map */}
+          <div className="rounded-2xl overflow-hidden border border-base-300 shadow-xs min-h-[340px] lg:min-h-[420px] bg-base-200">
             <MapContainer
-              center={position}
+              center={POSITION}
               zoom={13}
               scrollWheelZoom={false}
-              className="h-full w-full"
+              className="h-full w-full min-h-[340px]"
             >
               <TileLayer
                 attribution="© OpenStreetMap contributors"
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
-
-              <Marker position={position}>
-                <Popup>Sports Club - Narsingdi</Popup>
+              <Marker position={POSITION}>
+                <Popup>SportsHub — Narsingdi Sports City</Popup>
               </Marker>
             </MapContainer>
           </div>
 
-          {/* INFO CARD */}
-          <div className="bg-white/80 backdrop-blur-md rounded-2xl border border-gray-200 p-8 flex flex-col justify-between h-[440px]">
-
+          {/* Info Bento Card */}
+          <div className="club-card p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div>
-              <h3 className="text-xl font-semibold text-gray-900">
+              <h3 className="font-display text-2xl font-bold text-base-content">
                 Narsingdi Sports Club
               </h3>
-
-              <p className="text-sm text-gray-600 mt-2">
-                A modern sports facility offering premium courts for badminton,
-                tennis, and more. Book easily and enjoy a seamless experience.
+              <p className="text-sm text-ink-muted mt-2 leading-relaxed">
+                Drop in for a quick match, reserve a weekly training slot, or
+                check in with our front desk for tournament registration.
               </p>
 
-              {/* Divider */}
-              <div className="my-6 border-t border-gray-200" />
-
-              {/* Info List */}
-              <div className="space-y-4 text-sm text-gray-700">
-
-                <div>
-                  <p className="text-gray-500 text-xs">Location</p>
-                  <p>Narsingdi, Dhaka, Bangladesh</p>
-                </div>
-
-                <div>
-                  <p className="text-gray-500 text-xs">Contact</p>
-                  <p>+880 1234 567 890</p>
-                  <p>info@sportsclub.com</p>
-                </div>
-
-                <div>
-                  <p className="text-gray-500 text-xs">Opening Hours</p>
-                  <p>Daily · 6:00 AM – 11:00 PM</p>
-                </div>
-
-              </div>
+              <dl className="mt-6 pt-6 border-t border-base-300/80 space-y-4">
+                {DETAILS.map((item) => (
+                  <div key={item.label} className="flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-club-100 border border-club-200 flex items-center justify-center shrink-0">
+                      <item.icon className="w-4 h-4 text-primary" />
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="text-xs font-medium text-ink-muted">
+                        {item.label}
+                      </dt>
+                      <dd className="text-sm font-medium text-base-content break-words">
+                        {item.value}
+                      </dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
             </div>
 
-            {/* CTA */}
-            <button
-              onClick={() =>
-                window.open(
-                  "https://maps.google.com/?q=23.9322,90.7151",
-                  "_blank"
-                )
-              }
-              className="mt-6 w-full px-5 py-3 rounded-xl
-              bg-[#84B179] text-white font-semibold
-              hover:bg-[#6F9F62] transition"
+            <a
+              href="https://maps.google.com/?q=23.9322,90.7151"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl club-btn-primary text-sm font-semibold"
             >
-              Get Directions
-            </button>
-
+              Get directions
+              <ExternalLink className="w-4 h-4" />
+            </a>
           </div>
-
         </div>
       </div>
     </section>

@@ -1,109 +1,155 @@
-import React from "react";
-import SectionTitle from "../../components/shared/SectionTitle";
+import { useState } from "react";
+import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import useAxiosSecure from "../../hooks/useAxiosSecure";
+import { Copy, Check, ArrowRight, Tag } from "lucide-react";
+import toast from "react-hot-toast";
+import SectionTitle from "../../components/shared/SectionTitle";
+import useAxios from "../../hooks/useAxios";
 
 const PromotionSection = () => {
-  const axiosSecure = useAxiosSecure();
+  const axiosPublic = useAxios();
+  const [copiedCode, setCopiedCode] = useState(null);
 
   const {
     data: coupons = [],
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ["coupons"],
+    queryKey: ["public-coupons"],
     queryFn: async () => {
-      const res = await axiosSecure.get("/coupons");
+      const res = await axiosPublic.get("/coupons");
       if (Array.isArray(res.data)) return res.data;
-      if (res.data?.coupons && Array.isArray(res.data.coupons))
-        return res.data.coupons;
+      if (Array.isArray(res.data?.coupons)) return res.data.coupons;
       return [];
     },
   });
 
+  const handleCopy = async (code) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(code);
+      toast.success(`Copied ${code}`);
+      setTimeout(() => setCopiedCode((prev) => (prev === code ? null : prev)), 2000);
+    } catch {
+      toast.error("Could not copy code");
+    }
+  };
+
   return (
-    <section className="relative py-20 bg-white overflow-hidden">
-
-      {/* Soft Green Glow */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 30%, rgba(162, 203, 139, 0.2) 0%, rgba(199, 234, 187, 0.1) 30%, transparent 65%)",
-        }}
-      />
-
-      <div className="relative z-10 max-w-[1600px] mx-auto px-5 lg:px-8 xl:px-[8%]">
-        
-        <SectionTitle
-          title="Exclusive Promotions"
-          subtitle="Save more with our latest discount coupons"
-        />
-
-        {/* Loading */}
-        {isLoading && (
-          <p className="text-center mt-8 text-gray-600">
-            Loading promotions...
-          </p>
-        )}
-
-        {/* Error */}
-        {isError && (
-          <p className="text-center text-red-500 mt-8">
-            Failed to load coupons.
-          </p>
-        )}
-
-        {/* Cards */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mt-10">
-          {Array.isArray(coupons) && coupons.length > 0 ? (
-            coupons.slice(0, 4).map(({ _id, code, discount, description }) => (
-              <div
-                key={_id || code}
-                className="group bg-white rounded-xl border border-gray-200 p-5 text-center
-                hover:border-[#A2CB8B] transition"
-              >
-                {/* Discount */}
-                <div className="text-3xl font-bold text-[#84B179]">
-                  {discount}% OFF
-                </div>
-
-                {/* Code Label */}
-                <p className="text-xs text-gray-500 mt-2">
-                  Use Code
-                </p>
-
-                {/* Coupon Code */}
-                <div
-                  className="mt-2 inline-block font-mono text-sm
-                  bg-[#E8F5BD]/50 text-gray-800 px-4 py-2 rounded-lg
-                  border border-[#A2CB8B]/30 select-all cursor-pointer"
-                >
-                  {code}
-                </div>
-
-                {/* Description */}
-                <p className="text-sm text-gray-600 mt-3">
-                  {description}
-                </p>
-
-                {/* Optional CTA */}
-                <button
-                  className="mt-4 px-4 py-2 rounded-lg text-sm font-medium
-                  bg-[#84B179] text-white hover:bg-[#6F9F62] transition"
-                >
-                  Apply Now
-                </button>
-              </div>
-            ))
-          ) : (
-            !isLoading && (
-              <p className="text-center text-gray-500 col-span-full">
-                No active promotions available.
-              </p>
-            )
-          )}
+    <section className="py-20 lg:py-24 bg-base-200/55 border-y border-base-300/70">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <SectionTitle
+            title="Current club promotions"
+            subtitle="Copy an active coupon code and apply it when completing your booking payment."
+          />
+          <Link
+            to="/courts"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline shrink-0"
+          >
+            Browse courts
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
+
+        {isLoading && (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[...Array(4)].map((_, i) => (
+              <div
+                key={i}
+                className="h-48 rounded-2xl border border-base-300 bg-white/70 animate-pulse"
+              />
+            ))}
+          </div>
+        )}
+
+        {isError && (
+          <div className="club-card p-6 text-center text-sm text-error">
+            Could not load promotions right now. Please check back soon.
+          </div>
+        )}
+
+        {!isLoading && !isError && coupons.length === 0 && (
+          <div className="club-card p-10 text-center">
+            <Tag className="w-7 h-7 text-ink-muted mx-auto mb-2" />
+            <p className="text-sm text-ink-muted">
+              No active promotions right now. Check back ahead of the next
+              tournament season.
+            </p>
+          </div>
+        )}
+
+        {!isLoading && !isError && coupons.length > 0 && (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+            {coupons.slice(0, 4).map(({ _id, code, discount, description }, i) => {
+              const isFeatured = i === 0 && coupons.length >= 2;
+              const isCopied = copiedCode === code;
+
+              return (
+                <article
+                  key={_id || code}
+                  className={`p-6 flex flex-col justify-between gap-5 ${
+                    isFeatured
+                      ? "club-card-dark sm:col-span-2 lg:col-span-1"
+                      : "club-card club-card-interactive"
+                  }`}
+                >
+                  <div>
+                    <p
+                      className={`font-display text-4xl font-bold tabular-nums ${
+                        isFeatured ? "text-accent" : "text-primary"
+                      }`}
+                    >
+                      {discount}% off
+                    </p>
+                    {description && (
+                      <p
+                        className={`text-sm mt-2 leading-relaxed ${
+                          isFeatured
+                            ? "text-neutral-content/80"
+                            : "text-ink-muted"
+                        }`}
+                      >
+                        {description}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(code)}
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                        isFeatured
+                          ? "bg-white/10 hover:bg-white/15 text-white border border-white/15"
+                          : "bg-base-200/80 hover:bg-club-100 text-base-content border border-base-300"
+                      }`}
+                    >
+                      <span className="truncate tracking-wide">{code}</span>
+                      {isCopied ? (
+                        <Check className="w-4 h-4 shrink-0 text-accent" />
+                      ) : (
+                        <Copy className="w-4 h-4 shrink-0 opacity-70" />
+                      )}
+                    </button>
+
+                    <Link
+                      to="/courts"
+                      className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                        isFeatured
+                          ? "text-accent hover:underline"
+                          : "text-primary hover:underline"
+                      }`}
+                    >
+                      Book a court with code
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

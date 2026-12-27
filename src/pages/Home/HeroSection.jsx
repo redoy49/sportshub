@@ -1,7 +1,8 @@
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { Link } from "react-router";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { EffectCards, Autoplay } from "swiper/modules";
+import { ArrowRight, Clock, ShieldCheck, CalendarCheck } from "lucide-react";
 import "swiper/css";
 import "swiper/css/effect-cards";
 
@@ -11,149 +12,162 @@ import basketball from "../../assets/basketball.jpg";
 import tennis from "../../assets/tennis.png";
 import tennis2 from "../../assets/tennis2.jpg";
 
-const HeroSection = () => {
-  const images = [badminton, badminton2, basketball, tennis, tennis2];
+const COURT_SLIDES = [
+  { src: badminton, label: "Indoor Badminton", meta: "Wooden & synthetic courts" },
+  { src: tennis, label: "Championship Tennis", meta: "Floodlit hard courts" },
+  { src: basketball, label: "Basketball Arena", meta: "Full & half-court sessions" },
+  { src: badminton2, label: "Practice Bays", meta: "Coaching & casual play" },
+  { src: tennis2, label: "Evening Doubles", meta: "Open until 11:00 PM" },
+];
 
+const HIGHLIGHTS = [
+  { icon: Clock, text: "Open daily, 6 AM – 11 PM" },
+  { icon: CalendarCheck, text: "Live hourly slot booking" },
+  { icon: ShieldCheck, text: "Secure Stripe checkout" },
+];
+
+const HeroSection = () => {
   const cardRef = useRef(null);
+  const rafRef = useRef(null);
 
   const handleMouseMove = (e) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const card = cardRef.current;
-    const rect = card.getBoundingClientRect();
+    if (!card || rafRef.current) return;
 
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-
-    const rotateX = ((y - centerY) / centerY) * 8;
-    const rotateY = ((x - centerX) / centerX) * -8;
-
-    card.style.transform = `
-      perspective(1000px)
-      rotateX(${rotateX}deg)
-      rotateY(${rotateY}deg)
-      scale(1.03)
-    `;
+    const { clientX, clientY } = e;
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      const rect = card.getBoundingClientRect();
+      const rotateX = (((clientY - rect.top) / rect.height) - 0.5) * -10;
+      const rotateY = (((clientX - rect.left) / rect.width) - 0.5) * 10;
+      card.style.transform = `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+    });
   };
 
   const handleMouseLeave = () => {
-    const card = cardRef.current;
-    card.style.transform =
-      "perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)";
+    if (rafRef.current) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (cardRef.current) {
+      cardRef.current.style.transform =
+        "perspective(1100px) rotateX(0deg) rotateY(0deg)";
+    }
   };
 
   return (
-    <div className="w-full relative overflow-hidden bg-white">
-      
-      {/* Center Gradient Glow */}
+    <section
+      className="relative overflow-hidden border-b border-base-300/70 pt-24 pb-16 lg:pt-32 lg:pb-24"
+      style={{
+        backgroundImage:
+          "linear-gradient(155deg, #fbfbf9 0%, #f3f7ee 58%, #e8f1dc 100%)",
+      }}
+    >
+      {/* Subtle architectural court lines */}
       <div
-        className="absolute inset-0 z-0"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
         style={{
-          background: `
-            radial-gradient(
-              circle at 50% 45%,
-              rgba(162,203,139,0.35) 0%,
-              rgba(199,234,187,0.25) 25%,
-              rgba(232,245,189,0.12) 40%,
-              transparent 70%
-            )
-          `,
-        }}
-      />
-
-      {/* Soft Grid */}
-      <div
-        className="absolute inset-0 z-0"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, rgba(0,0,0,0.05) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(0,0,0,0.05) 1px, transparent 1px)
-          `,
-          backgroundSize: "48px 48px",
+          backgroundImage:
+            "linear-gradient(to right, rgb(20 28 22 / 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgb(20 28 22 / 0.04) 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
           maskImage:
-            "radial-gradient(ellipse 70% 70% at 50% 45%, black 40%, transparent 85%)",
+            "linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%)",
           WebkitMaskImage:
-            "radial-gradient(ellipse 70% 70% at 50% 45%, black 40%, transparent 85%)",
+            "linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%)",
         }}
       />
 
-      {/* Hero */}
-      <section className="relative z-10 pt-24 lg:pt-28 xl:pl-6 min-h-[85vh]">
-        <div className="flex flex-col-reverse lg:flex-row items-center justify-between max-w-[1600px] mx-auto px-5 lg:px-8 xl:px-[8%] py-10 lg:py-16">
+      <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 grid lg:grid-cols-[1.15fr_0.85fr] items-center gap-12 lg:gap-16">
+        {/* Copy */}
+        <div className="space-y-6 text-left">
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-bold text-base-content leading-[1.06] tracking-[-0.03em] max-w-xl">
+            Your club courts, booked in seconds.
+          </h1>
 
-          {/* Text */}
-          <div className="relative text-center lg:text-left flex-1 space-y-6 mt-6 lg:mt-0">
+          <p className="text-base sm:text-lg text-ink-muted leading-relaxed max-w-lg">
+            Reserve badminton, tennis, and basketball sessions, track approvals,
+            apply member coupons, and stay ahead of club announcements from one
+            place.
+          </p>
 
-            {/* Glow */}
-            <div className="absolute -top-12 -left-10 w-[420px] h-[420px] bg-gradient-to-r from-[#A2CB8B] via-[#C7EABB] to-[#84B179] opacity-30 blur-3xl rounded-full animate-pulse"></div>
-
-            <h1 className="relative max-w-xl text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
-              Manage Your{" "}
-              <span className="bg-gradient-to-r from-[#84B179] to-[#A2CB8B] bg-clip-text text-transparent">
-                Club
-              </span>{" "}
-              Effortlessly
-            </h1>
-
-            <p className="relative text-gray-600 max-w-lg">
-              Book courts, manage memberships, and stay updated with club
-              announcements all in one place.
-            </p>
-
-            <div className="relative flex justify-center lg:justify-start gap-4">
-              <Link
-                to="/courts"
-                className="rounded-full px-8 py-3 font-semibold bg-[#84B179] text-white shadow-md hover:shadow-lg hover:scale-105 transition duration-300"
-              >
-                Reserve a Court
-              </Link>
-
-              <Link
-                to="/register"
-                className="rounded-full px-8 py-3 font-semibold text-[#84B179] border border-[#84B179] hover:bg-[#84B179] hover:text-white shadow-md hover:shadow-lg transition duration-300"
-              >
-                Join Now
-              </Link>
-            </div>
-          </div>
-
-          {/* 3D Swiper Card */}
-          <div
-            ref={cardRef}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-            className="flex-1 w-full flex justify-center lg:justify-end mt-10 lg:mt-0 transition-transform duration-300"
-          >
-            <Swiper
-              effect={"cards"}
-              grabCursor={true}
-              modules={[EffectCards, Autoplay]}
-              autoplay={{
-                delay: 2500,
-                disableOnInteraction: false,
-                pauseOnMouseEnter: true,
-              }}
-              className="max-w-sm lg:max-w-md"
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Link
+              to="/courts"
+              className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold club-btn-primary"
             >
-              {images.map((img, i) => (
-                <SwiperSlide
-                  key={i}
-                  className="bg-white/80 backdrop-blur-sm flex items-center justify-center rounded-2xl shadow-2xl border border-white/40"
-                >
-                  <img
-                    src={img}
-                    alt={`Slide ${i + 1}`}
-                    className="w-full h-[360px] object-cover rounded-2xl"
-                  />
-                </SwiperSlide>
-              ))}
-            </Swiper>
+              Reserve a court
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+
+            <Link
+              to="/register"
+              className="inline-flex items-center rounded-xl px-6 py-3 text-sm font-semibold border border-base-300 bg-white text-base-content shadow-xs hover:border-primary/60 hover:text-primary transition"
+            >
+              Become a member
+            </Link>
           </div>
 
+          <ul className="flex flex-wrap gap-x-6 gap-y-2.5 pt-4 border-t border-base-300/80 text-sm text-ink-muted">
+            {HIGHLIGHTS.map((item) => (
+              <li key={item.text} className="inline-flex items-center gap-2">
+                <item.icon className="w-4 h-4 text-primary shrink-0" />
+                <span>{item.text}</span>
+              </li>
+            ))}
+          </ul>
         </div>
-      </section>
-    </div>
+
+        {/* Interactive Card Stack */}
+        <div
+          ref={cardRef}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          className="w-full max-w-[340px] sm:max-w-[380px] mx-auto lg:ml-auto transition-transform duration-200 ease-out"
+        >
+          <Swiper
+            effect="cards"
+            grabCursor
+            modules={[EffectCards, Autoplay]}
+            autoplay={{
+              delay: 3200,
+              disableOnInteraction: false,
+              pauseOnMouseEnter: true,
+            }}
+            className="w-full"
+          >
+            {COURT_SLIDES.map((slide, i) => (
+              <SwiperSlide
+                key={slide.label}
+                className="rounded-3xl overflow-hidden border border-base-300 bg-neutral shadow-md"
+              >
+                <div className="relative aspect-[4/5]">
+                  <img
+                    src={slide.src}
+                    alt={slide.label}
+                    loading={i === 0 ? "eager" : "lazy"}
+                    className="w-full h-full object-cover"
+                  />
+                  <div
+                    className="absolute inset-x-0 bottom-0 p-5 text-white"
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(to top, rgb(16 25 19 / 0.88) 0%, rgb(16 25 19 / 0.35) 60%, transparent 100%)",
+                    }}
+                  >
+                    <p className="font-display text-lg font-semibold leading-tight">
+                      {slide.label}
+                    </p>
+                    <p className="text-xs text-white/80 mt-0.5">{slide.meta}</p>
+                  </div>
+                </div>
+              </SwiperSlide>
+            ))}
+          </Swiper>
+        </div>
+      </div>
+    </section>
   );
 };
 

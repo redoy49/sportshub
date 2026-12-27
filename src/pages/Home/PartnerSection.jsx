@@ -1,7 +1,6 @@
-import React from "react";
 import Marquee from "react-fast-marquee";
 
-const partners = [
+const PARTNERS = [
   {
     name: "Slack",
     url: "https://raw.githubusercontent.com/prebuiltui/prebuiltui/main/assets/companyLogo/slack.svg",
@@ -34,52 +33,28 @@ const partners = [
 
 const PartnerSection = () => {
   return (
-    <section className="relative overflow-hidden bg-white py-20">
-      {/* background glow */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 35%, rgba(162,203,139,0.20) 0%, rgba(199,234,187,0.10) 30%, transparent 65%)",
-        }}
-      />
+    <section className="bg-base-200/70 border-y border-base-300/80 py-10">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+        <p className="text-center text-sm font-medium text-ink-muted mb-7">
+          Trusted by local teams, sponsors, and sports organizations
+        </p>
 
-      <div className="relative max-w-[1600px] z-10 mx-auto px-5 lg:px-8 xl:px-[8%]">
-        {/* Header */}
-        <div className="text-center mb-14">
-          <span className="inline-block text-sm font-semibold text-[#84B179] bg-[#E8F5BD]/50 px-3 py-1 rounded-full">
-            Trusted Worldwide
-          </span>
+        <div className="relative overflow-hidden">
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-[#f4f6f1] to-transparent z-10" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-[#f4f6f1] to-transparent z-10" />
 
-          <h2 className="mt-4 text-3xl sm:text-4xl font-bold text-gray-900">
-            Our Trusted Partners
-          </h2>
-
-          <div className="mt-4 w-16 h-1 mx-auto rounded-full bg-gradient-to-r from-[#84B179] to-[#A2CB8B]" />
-
-          <p className="mt-4 text-gray-600 max-w-xl mx-auto">
-            We collaborate with leading organizations to deliver the best
-            experience for our club members.
-          </p>
-        </div>
-
-        {/* marquee */}
-        <div className="relative overflow-hidden border-y border-gray-100 py-10">
-          {/* fade edges */}
-          <div className="pointer-events-none absolute left-0 top-0 h-full w-32 bg-gradient-to-r from-white to-transparent z-10" />
-          <div className="pointer-events-none absolute right-0 top-0 h-full w-32 bg-gradient-to-l from-white to-transparent z-10" />
-
-          <Marquee speed={35} pauseOnHover={false} gradient={false}>
-            {partners.map((partner, index) => (
+          <Marquee speed={32} pauseOnHover gradient={false}>
+            {PARTNERS.map((partner) => (
               <div
-                key={index}
-                className="mx-12 flex items-center justify-center"
+                key={partner.name}
+                className="mx-9 sm:mx-12 flex items-center justify-center"
               >
                 <img
                   src={partner.url}
                   alt={partner.name}
                   draggable="false"
-                  className="h-9 md:h-10 w-auto object-contain opacity-80 hover:opacity-100 hover:scale-110 transition duration-300"
+                  loading="lazy"
+                  className="h-7 sm:h-8 w-auto object-contain grayscale opacity-65 hover:grayscale-0 hover:opacity-100 transition duration-200"
                 />
               </div>
             ))}

@@ -91,16 +91,16 @@ const Footer = () => {
           <div>
             <h2 className="text-sm font-semibold text-white mb-4">Connect</h2>
             <div className="flex gap-2.5">
-              {SOCIAL_LINKS.map(({ icon: Icon, label, href }) => (
+              {SOCIAL_LINKS.map((item) => (
                 <a
-                  key={label}
-                  href={href}
+                  key={item.label}
+                  href={item.href}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={label}
+                  aria-label={item.label}
                   className="w-10 h-10 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-neutral-content/75 hover:text-accent-content hover:bg-accent hover:border-accent transition-colors"
                 >
-                  <Icon className="w-4 h-4" />
+                  <item.icon className="w-4 h-4" />
                 </a>
               ))}
             </div>

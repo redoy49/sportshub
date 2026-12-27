@@ -1,82 +1,57 @@
-import React from "react";
+import { useState } from "react";
+import { Mail, ArrowRight } from "lucide-react";
+import toast from "react-hot-toast";
 
 const NewsletterSection = () => {
+  const [email, setEmail] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    toast.success("Subscribed! Watch your inbox for club updates.");
+    setEmail("");
+  };
+
   return (
-    <section className="relative py-24 bg-white overflow-hidden">
-      {/* background glow */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 35%, rgba(162,203,139,0.20) 0%, rgba(199,234,187,0.10) 30%, transparent 65%)",
-        }}
-      />
-
-      <div className="relative z-10 max-w-[1600px] mx-auto px-5 lg:px-8 xl:px-[8%] text-center">
-        {/* Title */}
-        <span className="inline-block text-sm font-semibold text-[#84B179] bg-[#E8F5BD]/50 px-3 py-1 rounded-full">
-          Newsletter
-        </span>
-
-        <h2 className="mt-4 text-3xl sm:text-4xl font-bold text-gray-900">
-          Stay Updated with Club News
-        </h2>
-
-        <p className="mt-3 text-gray-600 max-w-xl mx-auto">
-          Subscribe to our newsletter and get updates about events,
-          announcements and promotions directly in your inbox.
-        </p>
-
-        {/* Form */}
-        <form className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 max-w-xl mx-auto">
-          {/* Input with icon */}
-          <div className="relative w-full">
-            <input
-              type="email"
-              placeholder="Enter your email"
-              className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-300 focus:border-[#84B179] focus:ring-2 focus:ring-[#A2CB8B]/40 outline-none transition"
-              required
-            />
-
-            {/* email icon */}
-            <svg
-              className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path d="M1.5 8.67v8.58a3 3 0 003 3h15a3 3 0 003-3V8.67l-8.928 5.493a3 3 0 01-3.144 0L1.5 8.67z" />
-              <path d="M22.5 6.75a3 3 0 00-3-3h-15a3 3 0 00-3 3v.158l9.714 5.978a1.5 1.5 0 001.572 0L22.5 6.908V6.75z" />
-            </svg>
+    <section className="py-16 lg:py-20 bg-base-100">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="club-card-dark p-8 sm:p-12 lg:p-14 grid lg:grid-cols-[1.2fr_1fr] items-center gap-8">
+          <div className="space-y-3">
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight">
+              Get tournament dates and court promos first.
+            </h2>
+            <p className="text-sm sm:text-base text-neutral-content/75 max-w-lg leading-relaxed">
+              Occasional emails with upcoming leagues, maintenance windows, and
+              seasonal discount codes. Unsubscribe anytime.
+            </p>
           </div>
 
-          {/* Button */}
-          <button
-            type="submit"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl 
-            bg-[#84B179] text-white font-semibold 
-            hover:bg-[#6F9F62] transition shadow-sm"
+          <form
+            onSubmit={handleSubmit}
+            className="flex flex-col sm:flex-row gap-3 w-full"
           >
-            Subscribe
-            <svg
-              className="w-4 h-4 transition group-hover:translate-x-1"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                fillRule="evenodd"
-                d="M12.97 3.97a.75.75 0 011.06 0l7.5 7.5a.75.75 0 010 1.06l-7.5 7.5a.75.75 0 11-1.06-1.06l6.22-6.22H3a.75.75 0 010-1.5h16.19l-6.22-6.22a.75.75 0 010-1.06z"
-                clipRule="evenodd"
+            <label className="relative flex-1 min-w-0">
+              <span className="sr-only">Email address</span>
+              <Mail className="w-4 h-4 text-neutral-content/50 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                required
+                className="w-full h-12 pl-11 pr-4 rounded-xl bg-white/10 border border-white/15 text-sm text-white placeholder:text-neutral-content/50 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 transition"
               />
-            </svg>
-          </button>
-        </form>
+            </label>
 
-        {/* privacy note */}
-        <p className="mt-4 text-sm text-gray-500">
-          We respect your privacy. Unsubscribe anytime.
-        </p>
+            <button
+              type="submit"
+              className="h-12 inline-flex items-center justify-center gap-2 px-6 rounded-xl bg-accent text-accent-content text-sm font-semibold hover:brightness-95 transition shrink-0 cursor-pointer"
+            >
+              Subscribe
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </form>
+        </div>
       </div>
     </section>
   );
