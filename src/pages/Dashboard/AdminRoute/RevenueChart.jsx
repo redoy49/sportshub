@@ -66,7 +66,7 @@ const RevenueChart = ({ bookings = [] }) => {
           type="button"
           onClick={handleExportCSV}
           disabled={!hasData}
-          className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-base-300 bg-white text-base-content hover:border-primary/50 disabled:opacity-40 cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-1.5 rounded-full border border-base-300 bg-white text-base-content hover:border-primary/50 disabled:opacity-40 cursor-pointer shrink-0"
         >
           <Download className="w-3.5 h-3.5" />
           CSV

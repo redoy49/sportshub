@@ -81,7 +81,7 @@ const ManageMembers = () => {
             placeholder="Search member..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-10 pl-10 pr-4 rounded-xl border border-base-300 bg-white text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="w-full h-10 pl-10 pr-4 rounded-full border border-base-300 bg-white text-sm shadow-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </label>
       </div>
@@ -131,7 +131,7 @@ const ManageMembers = () => {
                       type="button"
                       onClick={() => handleDelete(member._id)}
                       disabled={deleteMutation.isPending}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-base-300 bg-white text-error hover:bg-error/10 hover:border-error/40 transition cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-base-300 bg-white text-error hover:bg-error/10 hover:border-error/40 transition cursor-pointer disabled:opacity-50"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Remove

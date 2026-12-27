@@ -111,7 +111,7 @@ const ManageBookingsApproval = () => {
                         type="button"
                         disabled={isBusy}
                         onClick={() => approveBooking.mutate(booking._id)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg club-btn-primary cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold rounded-full club-btn-primary cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                         Approve
@@ -120,7 +120,7 @@ const ManageBookingsApproval = () => {
                         type="button"
                         disabled={isBusy}
                         onClick={() => rejectBooking.mutate(booking._id)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg border border-base-300 bg-white text-ink-muted hover:text-error hover:border-error/40 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-semibold rounded-full border border-base-300 bg-white text-ink-muted hover:text-error hover:border-error/40 cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                         Reject
