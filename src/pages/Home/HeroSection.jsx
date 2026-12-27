@@ -99,7 +99,7 @@ const HeroSection = () => {
               to="/courts"
               className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold club-btn-primary"
             >
-              Reserve a court
+              Book a court
               <ArrowRight className="w-4 h-4" />
             </Link>
 

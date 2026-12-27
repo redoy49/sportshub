@@ -93,7 +93,7 @@ const MemberProfile = () => {
             to="/courts"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full club-btn-primary text-xs font-semibold"
           >
-            Book court
+            Book a court
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>

@@ -305,7 +305,7 @@ const Navbar = () => {
                 Sign in
               </Link>
               <Link to="/courts" className="nav-swap-btn">
-                <span>Book a Court</span>
+                <span>Book a court</span>
                 <span className="nav-swap-btn__circle" aria-hidden="true">
                   <ArrowUpRight className="nav-swap-btn__arrow" />
                 </span>
