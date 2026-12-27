@@ -153,25 +153,19 @@ const BookingCalendar = ({ value, onChange }) => {
               aria-label={date.toDateString()}
               aria-pressed={isSelected}
               onClick={() => handleSelect(date, disabled)}
-              className={`relative w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full text-xs sm:text-sm tabular-nums transition flex flex-col items-center justify-center ${
+              className={`w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full text-xs sm:text-sm tabular-nums transition flex items-center justify-center ${
                 isSelected
                   ? "bg-primary text-white font-semibold shadow-xs cursor-pointer"
                   : disabled
                   ? "text-ink-muted/30 cursor-not-allowed"
+                  : isToday
+                  ? "ring-1 ring-primary/50 text-primary font-semibold hover:bg-club-100 cursor-pointer"
                   : outside
                   ? "text-ink-muted/45 hover:bg-base-200 cursor-pointer"
                   : "text-base-content font-medium hover:bg-club-100 hover:text-primary cursor-pointer"
               }`}
             >
-              <span>{date.getDate()}</span>
-              {isToday && (
-                <span
-                  aria-hidden="true"
-                  className={`absolute bottom-1 w-1 h-1 rounded-full ${
-                    isSelected ? "bg-white" : "bg-primary"
-                  }`}
-                />
-              )}
+              {date.getDate()}
             </button>
           );
         })}
