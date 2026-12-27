@@ -1,10 +1,10 @@
-import { Outlet } from 'react-router';
-import Navbar from '../components/shared/Navbar';
-import Footer from '../components/shared/Footer';
+import { Outlet } from "react-router";
+import Navbar from "../components/shared/Navbar";
+import Footer from "../components/shared/Footer";
 
 const RootLayout = () => {
   return (
-    <div className="min-h-screen font-outfit flex flex-col">
+    <div className="min-h-screen flex flex-col bg-base-100 text-base-content">
       <Navbar />
       <main className="flex-1">
         <Outlet />

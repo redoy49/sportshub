@@ -1,12 +1,177 @@
-@import url("https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Outfit:wght@100..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400..700&family=Outfit:wght@400..800&display=swap");
 
 @import "tailwindcss";
-@plugin "daisyui";
-
-.font-outfit {
-  font-family: "Outfit", sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  font-style: normal;
+@plugin "daisyui" {
+  themes: courtline --default;
 }
 
+@plugin "daisyui/theme" {
+  name: "courtline";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: #fbfbf9;
+  --color-base-200: #f2f5ee;
+  --color-base-300: #dfe5d8;
+  --color-base-content: #141c16;
+
+  --color-primary: #5e8c53;
+  --color-primary-content: #ffffff;
+  --color-secondary: #223527;
+  --color-secondary-content: #f4f7f1;
+  --color-accent: #ddf0a7;
+  --color-accent-content: #162418;
+  --color-neutral: #131d16;
+  --color-neutral-content: #ecf1e8;
+
+  --color-info: #2563eb;
+  --color-info-content: #ffffff;
+  --color-success: #2f7a44;
+  --color-success-content: #ffffff;
+  --color-warning: #b86e00;
+  --color-warning-content: #ffffff;
+  --color-error: #bf3b2e;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.75rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Figtree", system-ui, -apple-system, sans-serif;
+  --font-display: "Outfit", "Figtree", system-ui, sans-serif;
+  --color-club-50: #f4f8f0;
+  --color-club-100: #e7f0dc;
+  --color-club-200: #cde0b8;
+  --color-club-400: #8db87f;
+  --color-club-500: #6e9c62;
+  --color-club-600: #5e8c53;
+  --color-club-700: #497040;
+  --color-club-900: #131d16;
+  --color-club-lime: #ddf0a7;
+  --color-ink-muted: #526056;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-base-100);
+    color: var(--color-base-content);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--color-base-100);
+    color: var(--color-base-content);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  /* Prevent page scroll behind native modal dialogs */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: rgb(19 29 22 / 0.45);
+    backdrop-filter: blur(3px);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .club-card {
+    background-image: linear-gradient(180deg, #ffffff 0%, #f7faf4 100%);
+    border: 1px solid var(--color-base-300);
+    box-shadow: var(--shadow-xs, 0 1px 2px 0 rgb(20 28 22 / 0.05));
+    border-radius: 1.25rem;
+    transition: border-color 180ms ease, box-shadow 180ms ease,
+      transform 180ms ease;
+  }
+
+  .club-card-interactive:hover {
+    border-color: var(--color-club-400);
+    box-shadow: 0 6px 20px -10px rgb(34 53 39 / 0.16);
+  }
+
+  .club-card-dark {
+    background-image: linear-gradient(145deg, #1b2b20 0%, #111a14 100%);
+    border: 1px solid rgb(255 255 255 / 0.09);
+    box-shadow: var(--shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 0.25));
+    border-radius: 1.25rem;
+    color: var(--color-neutral-content);
+  }
+
+  .club-card-lime {
+    background-image: linear-gradient(145deg, #eaf6c3 0%, #d4eb96 100%);
+    border: 1px solid #c3db81;
+    box-shadow: var(--shadow-xs, 0 1px 2px 0 rgb(20 28 22 / 0.05));
+    border-radius: 1.25rem;
+    color: var(--color-accent-content);
+  }
+
+  .club-btn-primary {
+    background-image: linear-gradient(180deg, #6b9a5f 0%, #56834c 100%);
+    color: #ffffff;
+    border: 1px solid #4d7744;
+    box-shadow: var(--shadow-xs, 0 1px 2px 0 rgb(20 28 22 / 0.08));
+    transition: filter 150ms ease, transform 150ms ease;
+  }
+
+  .club-btn-primary:hover {
+    filter: brightness(1.05);
+  }
+
+  .club-btn-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .club-table-wrap {
+    overflow-x: auto;
+    max-inline-size: 100%;
+    border-radius: 1rem;
+    border: 1px solid var(--color-base-300);
+    background-image: linear-gradient(180deg, #ffffff 0%, #fafcf8 100%);
+    box-shadow: var(--shadow-xs, 0 1px 2px 0 rgb(20 28 22 / 0.05));
+  }
+}
+
+.font-outfit {
+  font-family: var(--font-display);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
