@@ -12,10 +12,21 @@ import toast from "react-hot-toast";
 import useAuth from "../../hooks/useAuth";
 import useAxios from "../../hooks/useAxios";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
-import fallbackPhoto from "../../assets/squash.webp";
+import badmintonPhoto from "../../assets/badminton.jpg";
+import tennisPhoto from "../../assets/tennis2.jpg";
+import basketballPhoto from "../../assets/basketball.jpg";
+import squashPhoto from "../../assets/squash.webp";
 
 const COURTS_PER_PAGE = 8;
 const getTodayISO = () => new Date().toISOString().split("T")[0];
+
+const getCourtFallback = (type = "") => {
+  const key = type.toLowerCase();
+  if (key.includes("badminton")) return badmintonPhoto;
+  if (key.includes("tennis")) return tennisPhoto;
+  if (key.includes("basket")) return basketballPhoto;
+  return squashPhoto;
+};
 
 const CourtsPage = () => {
   const [selectedCourt, setSelectedCourt] = useState(null);
@@ -94,8 +105,18 @@ const CourtsPage = () => {
   }, [selectedCourt]);
 
   const sportTypes = useMemo(() => {
-    const unique = new Set(courts.map((c) => c.type).filter(Boolean));
-    return ["All", ...Array.from(unique)];
+    const counts = new Map();
+    for (const court of courts) {
+      if (!court.type) continue;
+      counts.set(court.type, (counts.get(court.type) || 0) + 1);
+    }
+    return [
+      { label: "All", count: courts.length },
+      ...Array.from(counts.entries()).map(([label, count]) => ({
+        label,
+        count,
+      })),
+    ];
   }, [courts]);
 
   const filteredCourts = useMemo(() => {
@@ -231,23 +252,30 @@ const CourtsPage = () => {
 
           {sportTypes.length > 1 && (
             <div className="flex flex-wrap items-center gap-2">
-              {sportTypes.map((type) => {
-                const active = typeFilter === type;
+              {sportTypes.map(({ label, count }) => {
+                const active = typeFilter === label;
                 return (
                   <button
-                    key={type}
+                    key={label}
                     type="button"
                     onClick={() => {
-                      setTypeFilter(type);
+                      setTypeFilter(label);
                       setCurrentPage(1);
                     }}
-                    className={`h-9 px-3.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer ${
+                    className={`h-9 px-3.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer inline-flex items-center gap-1.5 ${
                       active
                         ? "bg-neutral text-white border-neutral shadow-xs"
                         : "bg-white text-base-content/80 border-base-300 hover:border-primary/50"
                     }`}
                   >
-                    {type}
+                    <span>{label}</span>
+                    <span
+                      className={`text-[11px] tabular-nums ${
+                        active ? "text-accent" : "text-ink-muted"
+                      }`}
+                    >
+                      ({count})
+                    </span>
                   </button>
                 );
               })}
@@ -328,12 +356,12 @@ const CourtsPage = () => {
                   {/* Edge-to-Edge Photo */}
                   <div className="relative aspect-[4/3] bg-base-200 overflow-hidden">
                     <img
-                      src={court.image || fallbackPhoto}
+                      src={court.image || getCourtFallback(court.type)}
                       alt={court.name || court.type}
                       loading="lazy"
                       onError={(e) => {
                         e.currentTarget.onerror = null;
-                        e.currentTarget.src = fallbackPhoto;
+                        e.currentTarget.src = getCourtFallback(court.type);
                       }}
                       className="w-full h-full object-cover group-hover:scale-[1.04] transition duration-300"
                     />
