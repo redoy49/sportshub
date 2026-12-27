@@ -1,33 +1,41 @@
-import React from 'react';
-import { ShieldOff } from 'lucide-react';
+import { Link } from "react-router";
+import { ShieldOff, ArrowLeft } from "lucide-react";
 
 const Forbidden = () => {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-100 text-gray-800 p-4"> 
-      <div className="text-center max-w-lg w-full"> 
-        <div className="mb-6">
-          <ShieldOff className="w-24 h-24 mx-auto text-error animate-bounce" /> 
+    <section className="min-h-[80vh] flex items-center justify-center px-4 py-24 bg-base-100">
+      <div className="club-card max-w-md w-full p-8 sm:p-10 text-center">
+        <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-error/10 border border-error/20 flex items-center justify-center">
+          <ShieldOff className="w-8 h-8 text-error" />
         </div>
-        <h1 className="text-6xl font-extrabold text-error mb-4 tracking-wider"> 
+        <p className="font-display text-5xl font-bold text-error tabular-nums">
           403
-        </h1>
-        <h2 className="text-3xl font-semibold text-gray-700 mb-4">
-          Access Denied
-        </h2>
-        <p className="text-lg text-gray-600 mb-8 leading-relaxed">
-          It seems you've stumbled upon a forbidden zone. You do not have the necessary
-          permissions to view this page.
         </p>
-        <button
-          onClick={() => window.location.href = '/'} // Simple navigation to home
-          className="px-4 py-1.5 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-full hover:from-indigo-600 hover:to-indigo-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-75" 
-        >
-          Go Back Home
-        </button>
+        <h1 className="font-display text-2xl font-bold text-base-content mt-2">
+          Access denied
+        </h1>
+        <p className="text-sm text-ink-muted mt-3 leading-relaxed">
+          Your account does not have permission to view this page. Switch
+          accounts or head back to the main site.
+        </p>
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 club-btn-primary text-sm font-semibold rounded-xl py-2.5 px-5"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Go back home
+          </Link>
+          <Link
+            to="/dashboard"
+            className="inline-flex items-center text-sm font-medium rounded-xl py-2.5 px-5 border border-base-300 bg-white text-base-content hover:border-primary/50 transition"
+          >
+            Dashboard
+          </Link>
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 
 export default Forbidden;
-
