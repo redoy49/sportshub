@@ -146,7 +146,7 @@ const BookingCalendar = ({ value, onChange }) => {
               aria-label={date.toDateString()}
               aria-pressed={isSelected}
               onClick={() => handleSelect(date, disabled)}
-              className={`relative h-9 sm:h-10 rounded-xl text-xs sm:text-sm tabular-nums transition flex flex-col items-center justify-center ${
+              className={`relative w-9 h-9 sm:w-10 sm:h-10 mx-auto rounded-full text-xs sm:text-sm tabular-nums transition flex flex-col items-center justify-center ${
                 isSelected
                   ? "bg-primary text-white font-semibold shadow-xs cursor-pointer"
                   : disabled
