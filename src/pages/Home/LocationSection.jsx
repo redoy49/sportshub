@@ -22,8 +22,8 @@ const LocationSection = () => {
         />
 
         <div className="grid lg:grid-cols-[1.55fr_1fr] gap-5 items-stretch">
-          {/* Map */}
-          <div className="rounded-2xl overflow-hidden border border-base-300 shadow-xs min-h-[340px] lg:min-h-[420px] bg-base-200">
+          {/* Map (isolated stacking context so Leaflet panes stay under sticky Navbar) */}
+          <div className="relative z-0 isolate rounded-2xl overflow-hidden border border-base-300 shadow-xs min-h-[340px] lg:min-h-[420px] bg-base-200">
             <MapContainer
               center={POSITION}
               zoom={13}

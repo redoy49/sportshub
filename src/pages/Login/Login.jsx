@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router";
 import { FcGoogle } from "react-icons/fc";
 import { useForm } from "react-hook-form";
 import { Eye, EyeOff, ArrowLeft } from "lucide-react";
@@ -9,11 +9,13 @@ import useAxios from "../../hooks/useAxios";
 import athletedHub from "../../assets/athletesHub.png";
 import authIllustration from "../../assets/auth-illustration.svg";
 
-const Register = () => {
-  const { registerUserWithEmail, updateUserDetails, loginWithGoogle } =
-    useAuth();
-  const navigate = useNavigate();
+const Login = () => {
+  const { loginWithGoogle, loginUserWithEmail } = useAuth();
   const axiosInstance = useAxios();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from?.pathname || "/";
+
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmittingSocial, setIsSubmittingSocial] = useState(false);
 
@@ -23,19 +25,14 @@ const Register = () => {
     formState: { errors, isSubmitting },
   } = useForm();
 
-  const handleRegister = async (data) => {
+  const onSubmit = async (data) => {
     try {
-      await registerUserWithEmail(data.email, data.password);
-      await updateUserDetails(data.fullName, null);
-      await axiosInstance.post("/users", {
-        name: data.fullName || "Unknown",
-        email: data.email,
-      });
-
-      toast.success("Account created! Please sign in.");
-      navigate("/login");
+      await loginUserWithEmail(data.email, data.password);
+      await axiosInstance.post("/users", { name: "User", email: data.email });
+      toast.success("Welcome back!");
+      navigate(from, { replace: true });
     } catch (err) {
-      toast.error(err?.message || "Registration failed");
+      toast.error(err?.message || "Sign in failed");
     }
   };
 
@@ -48,7 +45,7 @@ const Register = () => {
         email: result?.user?.email,
       });
       toast.success("Signed in with Google");
-      navigate("/");
+      navigate(from, { replace: true });
     } catch (err) {
       toast.error(err?.message || "Google sign-in failed");
     } finally {
@@ -81,12 +78,15 @@ const Register = () => {
           </div>
 
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-base-content">
-            Create your account
+            Welcome back
           </h1>
           <p className="text-sm text-ink-muted mt-1.5 mb-6">
-            Already have an account?{" "}
-            <Link to="/login" className="text-primary font-semibold hover:underline">
-              Sign in
+            New to SportsHub?{" "}
+            <Link
+              to="/register"
+              className="text-primary font-semibold hover:underline"
+            >
+              Create an account
             </Link>
           </p>
 
@@ -102,27 +102,11 @@ const Register = () => {
 
           <div className="flex items-center my-5 gap-3">
             <hr className="flex-1 border-base-300" />
-            <span className="text-xs text-ink-muted">or register with email</span>
+            <span className="text-xs text-ink-muted">or sign in with email</span>
             <hr className="flex-1 border-base-300" />
           </div>
 
-          <form onSubmit={handleSubmit(handleRegister)} className="space-y-4">
-            <label className="block space-y-1">
-              <span className="text-xs font-medium text-ink-muted">
-                Full name
-              </span>
-              <input
-                type="text"
-                autoComplete="name"
-                placeholder="Alex Rivera"
-                {...register("fullName", { required: "Full name is required" })}
-                className="w-full h-11 px-3.5 rounded-xl border border-base-300 bg-white text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />
-              {errors.fullName && (
-                <p className="text-xs text-error">{errors.fullName.message}</p>
-              )}
-            </label>
-
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <label className="block space-y-1">
               <span className="text-xs font-medium text-ink-muted">
                 Email address
@@ -146,12 +130,9 @@ const Register = () => {
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  placeholder="At least 6 characters"
-                  {...register("password", {
-                    required: "Password is required",
-                    minLength: { value: 6, message: "Minimum 6 characters" },
-                  })}
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  {...register("password", { required: "Password is required" })}
                   className="w-full h-11 px-3.5 pr-11 rounded-xl border border-base-300 bg-white text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
                 <button
@@ -173,7 +154,7 @@ const Register = () => {
               disabled={isSubmitting}
               className="w-full h-11 rounded-xl club-btn-primary text-sm font-semibold cursor-pointer mt-2"
             >
-              {isSubmitting ? "Creating account..." : "Create account"}
+              {isSubmitting ? "Signing in..." : "Sign in"}
             </button>
           </form>
         </div>
@@ -188,11 +169,11 @@ const Register = () => {
         >
           <div className="space-y-2">
             <p className="font-display text-2xl font-bold text-white leading-snug">
-              Join Narsingdi&apos;s sports community.
+              Ready for your next rally?
             </p>
             <p className="text-sm text-neutral-content/75 leading-relaxed">
-              Reserve hourly courts, unlock member pricing with coupons, and
-              never miss a tournament announcement.
+              Manage upcoming bookings, payment history, and club announcements
+              from one dashboard.
             </p>
           </div>
           <img
@@ -201,7 +182,7 @@ const Register = () => {
             className="w-full max-w-[260px] mx-auto opacity-95"
           />
           <p className="text-xs text-neutral-content/55">
-            Free registration · Upgrade to member on approval
+            Open daily · 6:00 AM – 11:00 PM
           </p>
         </div>
       </div>
@@ -209,4 +190,4 @@ const Register = () => {
   );
 };
 
-export default Register;
+export default Login;

@@ -1,5 +1,5 @@
 import { CheckCircle2, Trophy, Users, LayoutGrid } from "lucide-react";
-import about from "../../assets/about.avif";
+import squash from "../../assets/squash.webp";
 import SectionTitle from "../../components/shared/SectionTitle";
 
 const PILLARS = [
@@ -22,8 +22,8 @@ const AboutSection = () => {
           {/* Large photo feature */}
           <div className="md:col-span-7 relative rounded-2xl overflow-hidden border border-base-300 shadow-xs min-h-[280px] sm:min-h-[340px]">
             <img
-              src={about}
-              alt="Athletes training inside the SportsHub facility"
+              src={squash}
+              alt="Players competing on an indoor court at SportsHub"
               className="w-full h-full object-cover"
               loading="lazy"
             />

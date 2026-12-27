@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Search, CalendarDays, Clock, X, SlidersHorizontal } from "lucide-react";
+import { Search, CalendarDays, Clock, X, SlidersHorizontal, ChevronDown } from "lucide-react";
 import toast from "react-hot-toast";
 import useAuth from "../../hooks/useAuth";
 import useAxios from "../../hooks/useAxios";
@@ -32,8 +32,10 @@ const CourtsPage = () => {
     data: courts = [],
     isLoading,
     isError,
+    refetch,
   } = useQuery({
     queryKey: ["courts"],
+    retry: 1,
     queryFn: async () => {
       const res = await axiosPublic.get("/courts");
       return Array.isArray(res.data) ? res.data : [];
@@ -208,18 +210,21 @@ const CourtsPage = () => {
             </label>
 
             {/* Sort */}
-            <div className="flex items-center gap-2">
+            <div className="relative flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-ink-muted shrink-0" />
-              <select
-                aria-label="Sort courts"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="select select-sm h-11 rounded-xl border border-base-300 bg-white text-sm min-w-[175px]"
-              >
-                <option value="default">Sort: Featured</option>
-                <option value="price-asc">Price: Low to high</option>
-                <option value="price-desc">Price: High to low</option>
-              </select>
+              <div className="relative">
+                <select
+                  aria-label="Sort courts"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="appearance-none h-11 pl-3.5 pr-9 rounded-xl border border-base-300 bg-white text-sm text-base-content min-w-[180px] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+                >
+                  <option value="default">Sort: Featured</option>
+                  <option value="price-asc">Price: Low to high</option>
+                  <option value="price-desc">Price: High to low</option>
+                </select>
+                <ChevronDown className="w-4 h-4 text-ink-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
             </div>
           </div>
 
@@ -256,7 +261,7 @@ const CourtsPage = () => {
             {[...Array(8)].map((_, i) => (
               <div
                 key={i}
-                className="h-80 rounded-2xl border border-base-300 bg-white/70 animate-pulse"
+                className="h-80 rounded-2xl border border-base-300 bg-base-200/80 animate-pulse"
               />
             ))}
           </div>
@@ -264,10 +269,20 @@ const CourtsPage = () => {
 
         {/* Error */}
         {isError && (
-          <div className="club-card p-10 text-center">
-            <p className="text-sm font-medium text-error">
-              Failed to load courts. Please refresh and try again.
+          <div className="club-card p-10 text-center space-y-3">
+            <p className="font-display text-lg font-semibold text-base-content">
+              Could not load courts
             </p>
+            <p className="text-sm text-ink-muted">
+              Check your connection or try again in a moment.
+            </p>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="px-5 py-2 rounded-xl club-btn-primary text-sm font-semibold cursor-pointer"
+            >
+              Retry
+            </button>
           </div>
         )}
 
