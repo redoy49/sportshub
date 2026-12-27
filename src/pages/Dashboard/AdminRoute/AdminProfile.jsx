@@ -1,5 +1,6 @@
+import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Users, LayoutGrid, UserCheck, Wallet } from "lucide-react";
+import { Users, LayoutGrid, UserCheck, Wallet, ArrowRight } from "lucide-react";
 import useAuth from "../../../hooks/useAuth";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import LoadingSpinner from "../../../components/LoadingSpinner";
@@ -68,6 +69,21 @@ const AdminProfile = () => {
               Admin Overview
             </span>
           </div>
+        </div>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <Link
+            to="/dashboard/manage-courts"
+            className="inline-flex items-center px-3.5 py-2 rounded-xl border border-base-300 bg-white text-xs font-semibold text-base-content hover:border-primary/50 transition"
+          >
+            Manage courts
+          </Link>
+          <Link
+            to="/dashboard/manage-bookings-approval"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl club-btn-primary text-xs font-semibold"
+          >
+            Approvals
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </div>
 

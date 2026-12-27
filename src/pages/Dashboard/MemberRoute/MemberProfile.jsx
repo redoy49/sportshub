@@ -1,5 +1,6 @@
+import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, CheckCircle2, UserCircle } from "lucide-react";
+import { CalendarDays, CheckCircle2, UserCircle, ArrowRight } from "lucide-react";
 import useAuth from "../../../hooks/useAuth";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import LoadingSpinner from "../../../components/LoadingSpinner";
@@ -40,24 +41,41 @@ const MemberProfile = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="club-card p-6 flex items-center gap-5 min-w-0">
-        <img
-          src={member.image || user?.photoURL || fallbackImage}
-          alt={member.name || "Member"}
-          className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-base-300 shrink-0"
-          onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = fallbackImage;
-          }}
-        />
-        <div className="min-w-0">
-          <h1 className="font-display text-2xl font-bold text-base-content truncate">
-            {member.name || user?.displayName || "Member"}
-          </h1>
-          <p className="text-sm text-ink-muted truncate">{member.email}</p>
-          <span className="inline-block mt-2 text-xs font-semibold bg-accent text-accent-content px-2.5 py-0.5 rounded-full">
-            Club Member
-          </span>
+      <div className="club-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
+        <div className="flex items-center gap-5 min-w-0">
+          <img
+            src={member.image || user?.photoURL || fallbackImage}
+            alt={member.name || "Member"}
+            className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-base-300 shrink-0"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = fallbackImage;
+            }}
+          />
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl font-bold text-base-content truncate">
+              {member.name || user?.displayName || "Member"}
+            </h1>
+            <p className="text-sm text-ink-muted truncate">{member.email}</p>
+            <span className="inline-block mt-2 text-xs font-semibold bg-accent text-accent-content px-2.5 py-0.5 rounded-full">
+              Club Member
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <Link
+            to="/dashboard/approved-bookings"
+            className="inline-flex items-center px-3.5 py-2 rounded-xl border border-base-300 bg-white text-xs font-semibold text-base-content hover:border-primary/50 transition"
+          >
+            Pay approved
+          </Link>
+          <Link
+            to="/courts"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl club-btn-primary text-xs font-semibold"
+          >
+            Book court
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </div>
 

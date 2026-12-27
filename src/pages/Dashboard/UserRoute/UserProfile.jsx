@@ -1,5 +1,6 @@
+import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Clock, UserCircle } from "lucide-react";
+import { CalendarDays, Clock, UserCircle, ArrowRight } from "lucide-react";
 import useAuth from "../../../hooks/useAuth";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import LoadingSpinner from "../../../components/LoadingSpinner";
@@ -30,25 +31,34 @@ const UserProfile = () => {
 
   return (
     <div className="space-y-6">
-      <div className="club-card p-6 flex items-center gap-5 min-w-0">
-        <img
-          src={userData.image || user?.photoURL || fallbackImage}
-          alt={userData.name || "User"}
-          className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-base-300 shrink-0"
-          onError={(e) => {
-            e.currentTarget.onerror = null;
-            e.currentTarget.src = fallbackImage;
-          }}
-        />
-        <div className="min-w-0">
-          <h1 className="font-display text-2xl font-bold text-base-content truncate">
-            {userData.name || user?.displayName || "Player"}
-          </h1>
-          <p className="text-sm text-ink-muted truncate">{userData.email}</p>
-          <span className="inline-block mt-2 text-xs font-semibold bg-club-100 border border-club-200 text-primary px-2.5 py-0.5 rounded-full">
-            Standard Account
-          </span>
+      <div className="club-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
+        <div className="flex items-center gap-5 min-w-0">
+          <img
+            src={userData.image || user?.photoURL || fallbackImage}
+            alt={userData.name || "User"}
+            className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-base-300 shrink-0"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = fallbackImage;
+            }}
+          />
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl font-bold text-base-content truncate">
+              {userData.name || user?.displayName || "Player"}
+            </h1>
+            <p className="text-sm text-ink-muted truncate">{userData.email}</p>
+            <span className="inline-block mt-2 text-xs font-semibold bg-club-100 border border-club-200 text-primary px-2.5 py-0.5 rounded-full">
+              Standard Account
+            </span>
+          </div>
         </div>
+        <Link
+          to="/courts"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl club-btn-primary text-xs sm:text-sm font-semibold shrink-0"
+        >
+          Book a court
+          <ArrowRight className="w-4 h-4" />
+        </Link>
       </div>
 
       {/* Bento Stats */}

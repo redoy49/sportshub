@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Trash2, Plus, X } from "lucide-react";
+import { Pencil, Trash2, Plus, X, Search } from "lucide-react";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
@@ -18,6 +18,7 @@ const ManageCourts = () => {
   const [editCourt, setEditCourt] = useState(null);
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState("");
 
   const {
     data: courts = [],
@@ -109,26 +110,46 @@ const ManageCourts = () => {
     }
   };
 
+  const filteredCourts = courts.filter((court) =>
+    `${court.name || ""} ${court.type || ""}`
+      .toLowerCase()
+      .includes(search.trim().toLowerCase())
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+        <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-display text-2xl font-bold text-base-content">
             Manage courts
           </h1>
-          <p className="text-sm text-ink-muted tabular-nums">
-            {courts.length} {courts.length === 1 ? "court" : "courts"} listed
-          </p>
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-accent text-accent-content text-xs font-semibold tabular-nums">
+            {filteredCourts.length}{" "}
+            {filteredCourts.length === 1 ? "court" : "courts"}
+          </span>
         </div>
 
-        <button
-          type="button"
-          onClick={openAddModal}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl club-btn-primary text-sm font-semibold cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          Add court
-        </button>
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <label className="relative w-full sm:w-56">
+            <span className="sr-only">Search courts</span>
+            <Search className="w-4 h-4 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              placeholder="Search courts..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full h-10 pl-9 pr-3 rounded-xl border border-base-300 bg-white text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={openAddModal}
+            className="h-10 inline-flex items-center justify-center gap-2 px-4 rounded-xl club-btn-primary text-sm font-semibold cursor-pointer shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            Add court
+          </button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -137,9 +158,22 @@ const ManageCourts = () => {
         <div className="club-card p-8 text-center text-sm text-error">
           Failed to load courts.
         </div>
-      ) : courts.length === 0 ? (
-        <div className="club-card p-10 text-center text-sm text-ink-muted">
-          No courts found. Add your first court to get started.
+      ) : filteredCourts.length === 0 ? (
+        <div className="club-card p-10 text-center space-y-3">
+          <p className="text-sm text-ink-muted">
+            {courts.length === 0
+              ? "No courts found. Add your first court to get started."
+              : "No courts match your search."}
+          </p>
+          {courts.length === 0 && (
+            <button
+              type="button"
+              onClick={openAddModal}
+              className="px-4 py-2 rounded-xl club-btn-primary text-xs font-semibold cursor-pointer"
+            >
+              Add court
+            </button>
+          )}
         </div>
       ) : (
         <div
@@ -159,7 +193,7 @@ const ManageCourts = () => {
               </tr>
             </thead>
             <tbody>
-              {courts.map((court) => (
+              {filteredCourts.map((court) => (
                 <tr key={court._id} className="hover:bg-club-50/70 transition-colors">
                   <td>
                     <img
