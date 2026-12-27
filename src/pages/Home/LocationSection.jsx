@@ -17,22 +17,19 @@ const PHONE = "+880 1234 567 890";
 
 const AMENITIES = ["Free parking", "Floodlit courts", "Locker rooms"];
 
-const CLUB_CONNECTIONS = [
+const NARSINGDI_AREAS = [
+  { name: "Narsingdi Sadar", note: "Main arena" },
+  { name: "Palash", note: "Nearby" },
+  { name: "Shibpur", note: "Nearby" },
+  { name: "Raipura", note: "Nearby" },
+  { name: "Belabo", note: "Serving area" },
+  { name: "Monohardi", note: "Serving area" },
+];
+
+const NARSINGDI_HUB = [
   {
     start: { lat: 23.9322, lng: 90.7151, label: "Narsingdi" },
-    end: { lat: 51.5074, lng: -0.1278, label: "London" },
-  },
-  {
-    start: { lat: 23.9322, lng: 90.7151, label: "Narsingdi" },
-    end: { lat: 30.0444, lng: 31.2357, label: "Cairo" },
-  },
-  {
-    start: { lat: 23.9322, lng: 90.7151, label: "Narsingdi" },
-    end: { lat: 35.6762, lng: 139.6503, label: "Tokyo" },
-  },
-  {
-    start: { lat: 23.9322, lng: 90.7151, label: "Narsingdi" },
-    end: { lat: -33.8688, lng: 151.2093, label: "Sydney" },
+    end: { lat: 23.9322, lng: 90.7151 },
   },
 ];
 
@@ -43,6 +40,7 @@ const isClubOpenNow = () => {
 
 const LocationSection = () => {
   const [copied, setCopied] = useState(false);
+  const [activeArea, setActiveArea] = useState(NARSINGDI_AREAS[0].name);
   const openNow = isClubOpenNow();
 
   const handleCopyAddress = async () => {
@@ -65,14 +63,43 @@ const LocationSection = () => {
         />
 
         <div className="grid lg:grid-cols-[1.55fr_1fr] gap-5 items-stretch">
-          {/* Interactive Dotted World Map Panel */}
-          <div className="club-card relative overflow-hidden p-3 sm:p-4 min-h-[340px] lg:min-h-[420px] flex flex-col">
-            <WorldMap dots={CLUB_CONNECTIONS} lineColor="#5e8c53" />
+          {/* Dotted World Map + Narsingdi Area Selector */}
+          <div className="club-card relative overflow-hidden p-3 sm:p-4 min-h-[340px] lg:min-h-[420px] flex flex-col justify-between">
+            <div className="flex-1 relative min-h-[260px]">
+              <WorldMap dots={NARSINGDI_HUB} lineColor="#5e8c53" loop={false} />
+            </div>
 
-            {/* Floating frosted pill */}
-            <div className="absolute bottom-4 left-4 z-10 inline-flex items-center gap-2 bg-white/90 backdrop-blur-md border border-base-300 px-3 py-1.5 rounded-full text-xs font-medium text-base-content shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-success" />
-              <span>SportsHub Arena · Narsingdi, BD</span>
+            {/* Narsingdi Service Areas Bar */}
+            <div className="relative z-10 mt-3 bg-white/90 backdrop-blur-md border border-base-300 rounded-2xl p-3 shadow-xs space-y-2">
+              <div className="flex items-center justify-between gap-2 px-1">
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-base-content">
+                  <span className="w-2 h-2 rounded-full bg-success" />
+                  SportsHub · Narsingdi District
+                </span>
+                <span className="text-[11px] text-ink-muted">
+                  Serving {activeArea}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {NARSINGDI_AREAS.map((area) => {
+                  const active = activeArea === area.name;
+                  return (
+                    <button
+                      key={area.name}
+                      type="button"
+                      onClick={() => setActiveArea(area.name)}
+                      className={`px-2.5 py-1 rounded-full text-xs font-medium border transition cursor-pointer ${
+                        active
+                          ? "bg-primary text-white border-primary shadow-xs"
+                          : "bg-base-100 text-base-content/80 border-base-300 hover:border-primary/50"
+                      }`}
+                    >
+                      {area.name}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
