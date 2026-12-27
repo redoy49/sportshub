@@ -33,32 +33,45 @@ const PARTNERS = [
 
 const PartnerSection = () => {
   return (
-    <section className="bg-base-200/70 border-y border-base-300/80 py-10">
+    <section className="py-12 lg:py-14 bg-base-100">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
-        <p className="text-center text-sm font-medium text-ink-muted mb-7">
-          Trusted by local teams, sponsors, and sports organizations
-        </p>
+        <div
+          className="rounded-3xl border border-base-300/80 py-8 sm:py-9 px-4 sm:px-8 shadow-xs overflow-hidden"
+          style={{
+            backgroundImage:
+              "linear-gradient(180deg, #f7faf4 0%, #f1f6ec 100%)",
+          }}
+        >
+          <p className="text-center text-sm font-medium text-ink-muted mb-6">
+            Trusted by local teams, sponsors, and sports organizations
+          </p>
 
-        <div className="relative overflow-hidden">
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-[#f4f6f1] to-transparent z-10" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-[#f4f6f1] to-transparent z-10" />
-
-          <Marquee speed={32} pauseOnHover gradient={false}>
-            {PARTNERS.map((partner) => (
-              <div
-                key={partner.name}
-                className="mx-9 sm:mx-12 flex items-center justify-center"
-              >
-                <img
-                  src={partner.url}
-                  alt={partner.name}
-                  draggable="false"
-                  loading="lazy"
-                  className="h-7 sm:h-8 w-auto object-contain grayscale opacity-65 hover:grayscale-0 hover:opacity-100 transition duration-200"
-                />
-              </div>
-            ))}
-          </Marquee>
+          <div
+            className="relative overflow-hidden"
+            style={{
+              maskImage:
+                "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+            }}
+          >
+            <Marquee speed={32} pauseOnHover gradient={false}>
+              {PARTNERS.map((partner) => (
+                <div
+                  key={partner.name}
+                  className="mx-3 sm:mx-4 px-5 py-3 rounded-2xl bg-white/85 border border-base-300/70 shadow-xs flex items-center justify-center transition hover:border-primary/40 hover:bg-white"
+                >
+                  <img
+                    src={partner.url}
+                    alt={partner.name}
+                    draggable="false"
+                    loading="lazy"
+                    className="h-6 sm:h-7 w-auto object-contain grayscale opacity-70 hover:grayscale-0 hover:opacity-100 transition duration-200"
+                  />
+                </div>
+              ))}
+            </Marquee>
+          </div>
         </div>
       </div>
     </section>

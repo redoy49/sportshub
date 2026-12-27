@@ -1,6 +1,7 @@
 import React from "react";
 import HeroSection from "./HeroSection";
 import AboutSection from "./AboutSection";
+import HowItWorksSection from "./HowItWorksSection";
 import LocationSection from "./LocationSection";
 import PromotionSection from "./PromotionSection";
 import TestimonialSection from "./TestimonialSection";
@@ -14,6 +15,7 @@ const Home = () => {
       <HeroSection />
       <AboutSection />
       <PartnerSection />
+      <HowItWorksSection />
       <LocationSection />
       <PromotionSection />
       <TestimonialSection />
