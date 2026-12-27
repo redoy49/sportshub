@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { LayoutGrid, Table2 } from "lucide-react";
+import { LayoutGrid, Table2, Download } from "lucide-react";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import useAuth from "../../../hooks/useAuth";
 import LoadingSpinner from "../../../components/LoadingSpinner";
-import { formatCurrency, formatDateTime } from "../../../utils/formatters";
+import {
+  formatCurrency,
+  formatDateTime,
+  downloadCSV,
+} from "../../../utils/formatters";
 
 const PaymentHistory = () => {
   const [isCardView, setIsCardView] = useState(false);
@@ -26,19 +30,53 @@ const PaymentHistory = () => {
     },
   });
 
+  const totalPaid = payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+  const handleExportCSV = () => {
+    downloadCSV(
+      "sportshub-payment-history.csv",
+      ["Booking ID", "Amount", "Status", "Transaction ID", "Paid At"],
+      payments.map((p) => [
+        p.bookingId || "",
+        Number(p.amount || 0),
+        p.status || "paid",
+        p.paymentIntentId || "",
+        formatDateTime(p.paidAt),
+      ])
+    );
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-base-content">
-            Payment history
-          </h1>
-          <p className="text-sm text-ink-muted tabular-nums">
-            {payments.length} {payments.length === 1 ? "receipt" : "receipts"}
-          </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <div>
+            <h1 className="font-display text-2xl font-bold text-base-content">
+              Payment history
+            </h1>
+            <p className="text-sm text-ink-muted tabular-nums">
+              {payments.length} {payments.length === 1 ? "receipt" : "receipts"}
+            </p>
+          </div>
+          {payments.length > 0 && (
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-accent text-accent-content text-xs font-semibold tabular-nums">
+              Total paid: {formatCurrency(totalPaid)}
+            </span>
+          )}
         </div>
 
-        <div className="inline-flex p-1 rounded-full border border-base-300 bg-base-200/70 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={handleExportCSV}
+            disabled={payments.length === 0}
+            className="h-9 inline-flex items-center gap-1.5 px-4 rounded-full border border-base-300 bg-white text-xs font-semibold text-base-content hover:border-primary/50 hover:text-primary disabled:opacity-40 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Export CSV
+          </button>
+
+          <div className="inline-flex p-1 rounded-full border border-base-300 bg-base-200/70">
           <button
             type="button"
             onClick={() => setIsCardView(false)}
@@ -63,6 +101,7 @@ const PaymentHistory = () => {
             <LayoutGrid className="w-3.5 h-3.5" />
             Cards
           </button>
+          </div>
         </div>
       </div>
 

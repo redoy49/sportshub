@@ -1,12 +1,20 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import useAuth from "../../../hooks/useAuth";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 import { formatCurrency, formatDate } from "../../../utils/formatters";
 
+const FILTERS = [
+  { key: "all", label: "All" },
+  { key: "upcoming", label: "Upcoming" },
+  { key: "past", label: "Past" },
+];
+
 const ConfirmedBookings = () => {
   const axiosSecure = useAxiosSecure();
   const { user } = useAuth();
+  const [filter, setFilter] = useState("all");
 
   const {
     data: bookings = [],
@@ -23,15 +31,46 @@ const ConfirmedBookings = () => {
     },
   });
 
+  const todayISO = new Date().toISOString().split("T")[0];
+  const filteredBookings = bookings.filter((b) => {
+    if (filter === "all") return true;
+    const dateISO = String(b.date || "").slice(0, 10);
+    if (!dateISO) return filter === "upcoming";
+    return filter === "upcoming" ? dateISO >= todayISO : dateISO < todayISO;
+  });
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-base-content">
-          Confirmed bookings
-        </h1>
-        <p className="text-sm text-ink-muted">
-          Paid and locked-in court sessions.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-base-content">
+            Confirmed bookings
+          </h1>
+          <p className="text-sm text-ink-muted tabular-nums">
+            {filteredBookings.length}{" "}
+            {filteredBookings.length === 1 ? "session" : "sessions"}
+          </p>
+        </div>
+
+        <div className="inline-flex p-1 rounded-full border border-base-300 bg-base-200/70 self-start sm:self-auto">
+          {FILTERS.map((item) => {
+            const active = filter === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setFilter(item.key)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                  active
+                    ? "bg-primary text-white shadow-xs"
+                    : "text-ink-muted hover:text-base-content"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {isLoading ? (
@@ -40,9 +79,11 @@ const ConfirmedBookings = () => {
         <div className="club-card p-8 text-center text-sm text-error">
           Failed to load confirmed bookings.
         </div>
-      ) : bookings.length === 0 ? (
+      ) : filteredBookings.length === 0 ? (
         <div className="club-card p-10 text-center text-sm text-ink-muted">
-          No confirmed bookings yet.
+          {bookings.length === 0
+            ? "No confirmed bookings yet."
+            : `No ${filter} bookings found.`}
         </div>
       ) : (
         <div
@@ -63,7 +104,7 @@ const ConfirmedBookings = () => {
               </tr>
             </thead>
             <tbody>
-              {bookings.map((booking, index) => (
+              {filteredBookings.map((booking, index) => (
                 <tr key={booking._id} className="hover:bg-club-50/70 transition-colors">
                   <td className="text-ink-muted tabular-nums">{index + 1}</td>
                   <td className="font-medium text-base-content whitespace-nowrap">
