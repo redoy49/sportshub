@@ -509,16 +509,27 @@ const CourtsPage = () => {
         >
           <div className="modal-box max-w-md rounded-2xl bg-base-100 border border-base-300 p-6">
             <div className="flex items-start justify-between gap-4 mb-5">
-              <div>
-                <h1
-                  id="booking-modal-title"
-                  className="font-display text-xl font-bold text-base-content"
-                >
-                  Book {selectedCourt.name || selectedCourt.type}
-                </h1>
-                <p className="text-xs text-ink-muted mt-0.5 tabular-nums">
-                  {selectedCourt.type} · ৳{unitPrice.toLocaleString()} per slot
-                </p>
+              <div className="flex items-center gap-3 min-w-0">
+                <img
+                  src={selectedCourt.image || getCourtFallback(selectedCourt.type)}
+                  alt={selectedCourt.name || selectedCourt.type}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = getCourtFallback(selectedCourt.type);
+                  }}
+                  className="w-14 h-14 rounded-xl object-cover border border-base-300 shrink-0"
+                />
+                <div className="min-w-0">
+                  <h1
+                    id="booking-modal-title"
+                    className="font-display text-lg sm:text-xl font-bold text-base-content truncate"
+                  >
+                    {selectedCourt.name || selectedCourt.type}
+                  </h1>
+                  <p className="text-xs text-ink-muted mt-0.5 tabular-nums">
+                    {selectedCourt.type} · ৳{unitPrice.toLocaleString()} / slot
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
@@ -548,9 +559,20 @@ const CourtsPage = () => {
               </label>
 
               <div className="space-y-2">
-                <span className="text-xs font-semibold text-ink-muted block">
-                  Session slots ({slots.length} selected)
-                </span>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-ink-muted">
+                    Session slots ({slots.length} selected)
+                  </span>
+                  {slots.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSlots([])}
+                      className="text-xs font-medium text-error hover:underline cursor-pointer"
+                    >
+                      Clear slots
+                    </button>
+                  )}
+                </div>
                 {selectedCourt.availableSlots?.length ? (
                   <div className="grid grid-cols-2 gap-2">
                     {selectedCourt.availableSlots.map((slot) => {
@@ -579,20 +601,36 @@ const CourtsPage = () => {
                 )}
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-base-300">
-                <span className="text-sm text-ink-muted">Estimated total</span>
-                <span className="font-display text-2xl font-bold text-primary tabular-nums">
-                  ৳{totalPrice.toLocaleString()}
-                </span>
+              <div className="pt-3 border-t border-base-300 space-y-1.5">
+                <div className="flex items-center justify-between text-xs text-ink-muted tabular-nums">
+                  <span>
+                    ৳{unitPrice.toLocaleString()} × {slots.length}{" "}
+                    {slots.length === 1 ? "slot" : "slots"}
+                  </span>
+                  <span>No upfront payment</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-base-content">
+                    Estimated total
+                  </span>
+                  <span className="font-display text-2xl font-bold text-primary tabular-nums">
+                    ৳{totalPrice.toLocaleString()}
+                  </span>
+                </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={isSubmitting || slots.length === 0}
-                className="w-full h-11 rounded-xl club-btn-primary text-sm font-semibold cursor-pointer"
-              >
-                {isSubmitting ? "Sending request..." : "Send booking request"}
-              </button>
+              <div className="space-y-2">
+                <button
+                  type="submit"
+                  disabled={isSubmitting || slots.length === 0}
+                  className="w-full h-11 rounded-xl club-btn-primary text-sm font-semibold cursor-pointer"
+                >
+                  {isSubmitting ? "Sending request..." : "Send booking request"}
+                </button>
+                <p className="text-[11px] text-center text-ink-muted">
+                  Request now — pay only after admin approval.
+                </p>
+              </div>
             </form>
           </div>
         </dialog>
