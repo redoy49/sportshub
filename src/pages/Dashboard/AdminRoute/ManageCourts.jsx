@@ -5,6 +5,7 @@ import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import LoadingSpinner from "../../../components/LoadingSpinner";
+import BulkActionBar from "../../../components/shared/BulkActionBar";
 import fallbackPhoto from "../../../assets/squash.webp";
 import { formatCurrency } from "../../../utils/formatters";
 
@@ -19,6 +20,8 @@ const ManageCourts = () => {
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [isBulkBusy, setIsBulkBusy] = useState(false);
 
   const {
     data: courts = [],
@@ -81,6 +84,7 @@ const ManageCourts = () => {
     if (result.isConfirmed) {
       try {
         await axiosInstance.delete(`/courts/${id}`);
+        setSelectedIds((prev) => prev.filter((item) => item !== id));
         toast.success("Court deleted");
         queryClient.invalidateQueries({ queryKey: ["courts"] });
       } catch {
@@ -124,8 +128,53 @@ const ManageCourts = () => {
       .includes(search.trim().toLowerCase())
   );
 
+  const visibleIds = filteredCourts.map((c) => c._id);
+  const allVisibleSelected =
+    visibleIds.length > 0 &&
+    visibleIds.every((id) => selectedIds.includes(id));
+
+  const toggleAll = () => {
+    setSelectedIds(allVisibleSelected ? [] : visibleIds);
+  };
+
+  const toggleOne = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleBulkDelete = async () => {
+    const result = await Swal.fire({
+      title: `Delete ${selectedIds.length} courts?`,
+      text: "This action cannot be undone.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#bf3b2e",
+      cancelButtonColor: "#526056",
+      confirmButtonText: "Yes, delete all",
+    });
+    if (!result.isConfirmed) return;
+
+    setIsBulkBusy(true);
+    const settled = await Promise.allSettled(
+      selectedIds.map((id) => axiosInstance.delete(`/courts/${id}`))
+    );
+    const succeeded = settled.filter((r) => r.status === "fulfilled").length;
+    const failed = settled.length - succeeded;
+
+    setSelectedIds([]);
+    setIsBulkBusy(false);
+    queryClient.invalidateQueries({ queryKey: ["courts"] });
+
+    if (failed === 0) {
+      toast.success(`${succeeded} court${succeeded === 1 ? "" : "s"} deleted`);
+    } else {
+      toast.error(`${succeeded} deleted, ${failed} failed`);
+    }
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-display text-2xl font-bold text-base-content">
@@ -160,6 +209,21 @@ const ManageCourts = () => {
         </div>
       </div>
 
+      <BulkActionBar
+        count={selectedIds.length}
+        onClear={() => setSelectedIds([])}
+      >
+        <button
+          type="button"
+          disabled={isBulkBusy}
+          onClick={handleBulkDelete}
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-full border border-base-300 bg-white text-error hover:bg-error/10 cursor-pointer disabled:opacity-50"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+          Delete selected
+        </button>
+      </BulkActionBar>
+
       {isLoading ? (
         <LoadingSpinner inline />
       ) : isError ? (
@@ -193,6 +257,15 @@ const ManageCourts = () => {
           <table className="table w-full">
             <thead className="bg-base-200/80 text-base-content/80 text-xs uppercase tracking-wide sticky top-0 z-10">
               <tr>
+                <th className="w-10">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all courts"
+                    checked={allVisibleSelected}
+                    onChange={toggleAll}
+                    className="checkbox checkbox-sm checkbox-primary"
+                  />
+                </th>
                 <th>Image</th>
                 <th>Name</th>
                 <th>Type</th>
@@ -202,8 +275,24 @@ const ManageCourts = () => {
               </tr>
             </thead>
             <tbody>
-              {filteredCourts.map((court) => (
-                <tr key={court._id} className="hover:bg-club-50/70 transition-colors">
+              {filteredCourts.map((court) => {
+                const checked = selectedIds.includes(court._id);
+                return (
+                <tr
+                  key={court._id}
+                  className={`transition-colors ${
+                    checked ? "bg-club-100/50" : "hover:bg-club-50/70"
+                  }`}
+                >
+                  <td>
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${court.name || court.type}`}
+                      checked={checked}
+                      onChange={() => toggleOne(court._id)}
+                      className="checkbox checkbox-sm checkbox-primary"
+                    />
+                  </td>
                   <td>
                     <img
                       src={court.image || fallbackPhoto}
@@ -259,7 +348,8 @@ const ManageCourts = () => {
                     </div>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
