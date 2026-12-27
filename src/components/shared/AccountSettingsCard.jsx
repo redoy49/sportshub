@@ -1,16 +1,31 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { sendPasswordResetEmail } from "firebase/auth";
+import { useQueryClient } from "@tanstack/react-query";
 import { Settings, KeyRound, Copy, Check } from "lucide-react";
 import toast from "react-hot-toast";
 import { auth } from "../../firebase/firebase.config";
 import useAuth from "../../hooks/useAuth";
+import useAxiosSecure from "../../hooks/useAxiosSecure";
+
+const cleanName = (val) => {
+  const trimmed = String(val || "").trim();
+  return trimmed && trimmed.toLowerCase() !== "unknown" ? trimmed : "";
+};
 
 const AccountSettingsCard = ({ initialName = "" }) => {
   const { user, updateUserDetails } = useAuth();
-  const [name, setName] = useState(initialName || user?.displayName || "");
+  const axiosSecure = useAxiosSecure();
+  const queryClient = useQueryClient();
+  const resolvedName = cleanName(initialName) || cleanName(user?.displayName);
+  const [name, setName] = useState(resolvedName);
   const [saving, setSaving] = useState(false);
   const [sendingReset, setSendingReset] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const next = cleanName(initialName) || cleanName(user?.displayName);
+    if (next) setName((prev) => (cleanName(prev) ? prev : next));
+  }, [initialName, user?.displayName]);
 
   const handleSaveName = async (e) => {
     e.preventDefault();
@@ -20,6 +35,11 @@ const AccountSettingsCard = ({ initialName = "" }) => {
     try {
       setSaving(true);
       await updateUserDetails(trimmed, user?.photoURL || null);
+      await axiosSecure.patch("/users/me", { name: trimmed });
+      if (user?.email) {
+        queryClient.invalidateQueries({ queryKey: ["user", user.email] });
+        queryClient.invalidateQueries({ queryKey: ["member", user.email] });
+      }
       toast.success("Display name updated");
     } catch {
       toast.error("Could not update display name");

@@ -27,8 +27,11 @@ const Login = () => {
 
   const onSubmit = async (data) => {
     try {
-      await loginUserWithEmail(data.email, data.password);
-      await axiosInstance.post("/users", { name: "User", email: data.email });
+      const cred = await loginUserWithEmail(data.email, data.password);
+      await axiosInstance.post("/users", {
+        name: cred?.user?.displayName || "",
+        email: data.email,
+      });
       toast.success("Welcome back!");
       navigate(from, { replace: true });
     } catch (err) {
@@ -41,7 +44,7 @@ const Login = () => {
       setIsSubmittingSocial(true);
       const result = await loginWithGoogle();
       await axiosInstance.post("/users", {
-        name: result?.user?.displayName || "Unknown",
+        name: result?.user?.displayName || "",
         email: result?.user?.email,
       });
       toast.success("Signed in with Google");

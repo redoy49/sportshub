@@ -128,7 +128,9 @@ const MemberProfile = () => {
           />
           <div className="min-w-0">
             <h1 className="font-display text-2xl font-bold text-base-content truncate">
-              {member.name || user?.displayName || "Member"}
+              {(member.name && member.name.toLowerCase() !== "unknown"
+                ? member.name
+                : user?.displayName) || "Member"}
             </h1>
             <p className="text-sm text-ink-muted truncate">{member.email}</p>
             <span className="inline-block mt-2 text-xs font-semibold bg-accent text-accent-content px-2.5 py-0.5 rounded-full">

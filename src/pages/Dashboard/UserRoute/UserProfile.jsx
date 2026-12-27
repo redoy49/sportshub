@@ -78,7 +78,9 @@ const UserProfile = () => {
           />
           <div className="min-w-0">
             <h1 className="font-display text-2xl font-bold text-base-content truncate">
-              {userData.name || user?.displayName || "Player"}
+              {(userData.name && userData.name.toLowerCase() !== "unknown"
+                ? userData.name
+                : user?.displayName) || "Player"}
             </h1>
             <p className="text-sm text-ink-muted truncate">{userData.email}</p>
             <span className="inline-block mt-2 text-xs font-semibold bg-club-100 border border-club-200 text-primary px-2.5 py-0.5 rounded-full">
