@@ -192,7 +192,7 @@ const SupportFAQ = () => {
 
                 <button
                   type="submit"
-                  className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl club-btn-primary text-sm font-semibold cursor-pointer"
+                  className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-full club-btn-primary text-sm font-semibold cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
                   Send message

@@ -73,13 +73,13 @@ const AdminProfile = () => {
         <div className="flex flex-wrap gap-2 shrink-0">
           <Link
             to="/dashboard/manage-courts"
-            className="inline-flex items-center px-3.5 py-2 rounded-xl border border-base-300 bg-white text-xs font-semibold text-base-content hover:border-primary/50 transition"
+            className="inline-flex items-center px-4 py-2 rounded-full border border-base-300 bg-white text-xs font-semibold text-base-content hover:border-primary/50 transition"
           >
             Manage courts
           </Link>
           <Link
             to="/dashboard/manage-bookings-approval"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl club-btn-primary text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full club-btn-primary text-xs font-semibold"
           >
             Approvals
             <ArrowRight className="w-3.5 h-3.5" />

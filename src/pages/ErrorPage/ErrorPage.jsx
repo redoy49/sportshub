@@ -29,14 +29,14 @@ const ErrorPage = () => {
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 club-btn-primary text-sm font-semibold rounded-xl py-2.5 px-5"
+            className="inline-flex items-center gap-2 club-btn-primary text-sm font-semibold rounded-full py-2.5 px-5"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to home
           </Link>
           <Link
             to="/support"
-            className="inline-flex items-center text-sm font-medium rounded-xl py-2.5 px-5 border border-base-300 bg-white text-base-content hover:border-primary/50 transition"
+            className="inline-flex items-center text-sm font-medium rounded-full py-2.5 px-5 border border-base-300 bg-white text-base-content hover:border-primary/50 transition"
           >
             Contact support
           </Link>

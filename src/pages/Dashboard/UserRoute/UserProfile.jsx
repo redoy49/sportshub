@@ -54,7 +54,7 @@ const UserProfile = () => {
         </div>
         <Link
           to="/courts"
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl club-btn-primary text-xs sm:text-sm font-semibold shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full club-btn-primary text-xs sm:text-sm font-semibold shrink-0"
         >
           Book a court
           <ArrowRight className="w-4 h-4" />

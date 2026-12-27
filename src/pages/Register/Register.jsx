@@ -94,7 +94,7 @@ const Register = () => {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={isSubmittingSocial}
-            className="w-full h-11 rounded-xl border border-base-300 bg-base-100 hover:bg-base-200 transition text-sm font-medium text-base-content flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
+            className="w-full h-11 rounded-full border border-base-300 bg-base-100 hover:bg-base-200 transition text-sm font-medium text-base-content flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
           >
             <FcGoogle size={19} />
             {isSubmittingSocial ? "Connecting..." : "Continue with Google"}
@@ -171,7 +171,7 @@ const Register = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full h-11 rounded-xl club-btn-primary text-sm font-semibold cursor-pointer mt-2"
+              className="w-full h-11 rounded-full club-btn-primary text-sm font-semibold cursor-pointer mt-2"
             >
               {isSubmitting ? "Creating account..." : "Create account"}
             </button>

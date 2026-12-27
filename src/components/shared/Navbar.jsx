@@ -175,7 +175,7 @@ const Navbar = () => {
             <>
               <Link
                 to="/login"
-                className="hidden sm:inline-flex items-center text-sm font-medium px-4 py-2 rounded-xl border border-base-300 bg-white text-base-content shadow-xs hover:border-primary/50 hover:text-primary transition"
+                className="hidden sm:inline-flex items-center h-10 text-sm font-medium px-5 rounded-full border border-base-300 bg-white text-base-content shadow-xs hover:border-primary/50 hover:text-primary transition"
               >
                 Sign in
               </Link>

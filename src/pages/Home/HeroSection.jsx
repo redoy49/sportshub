@@ -95,7 +95,7 @@ const HeroSection = () => {
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
               to="/courts"
-              className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold club-btn-primary"
+              className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold club-btn-primary"
             >
               Reserve a court
               <ArrowRight className="w-4 h-4" />
@@ -103,7 +103,7 @@ const HeroSection = () => {
 
             <Link
               to="/register"
-              className="inline-flex items-center rounded-xl px-6 py-3 text-sm font-semibold border border-base-300 bg-white text-base-content shadow-xs hover:border-primary/60 hover:text-primary transition"
+              className="inline-flex items-center rounded-full px-6 py-3 text-sm font-semibold border border-base-300 bg-white text-base-content shadow-xs hover:border-primary/60 hover:text-primary transition"
             >
               Become a member
             </Link>

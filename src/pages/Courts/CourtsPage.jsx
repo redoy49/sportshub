@@ -334,7 +334,7 @@ const CourtsPage = () => {
             <button
               type="button"
               onClick={clearFilters}
-              className="px-4 py-2 rounded-xl text-sm font-semibold border border-base-300 bg-white hover:border-primary/60 cursor-pointer"
+              className="px-5 py-2 rounded-full text-sm font-semibold border border-base-300 bg-white hover:border-primary/60 cursor-pointer"
             >
               Reset filters
             </button>
@@ -458,7 +458,7 @@ const CourtsPage = () => {
                       <button
                         type="button"
                         onClick={() => openBooking(court)}
-                        className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl club-btn-primary text-xs font-semibold cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1 px-4 py-2 rounded-full club-btn-primary text-xs font-semibold cursor-pointer shrink-0"
                       >
                         Book
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -485,7 +485,7 @@ const CourtsPage = () => {
                   type="button"
                   onClick={() => updateParams({ page })}
                   aria-current={safePage === page ? "page" : undefined}
-                  className={`w-10 h-10 rounded-xl text-sm font-semibold tabular-nums transition cursor-pointer ${
+                  className={`w-10 h-10 rounded-full text-sm font-semibold tabular-nums transition cursor-pointer ${
                     safePage === page
                       ? "club-btn-primary"
                       : "bg-white border border-base-300 text-base-content hover:border-primary/60"
@@ -623,7 +623,7 @@ const CourtsPage = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting || slots.length === 0}
-                  className="w-full h-11 rounded-xl club-btn-primary text-sm font-semibold cursor-pointer"
+                  className="w-full h-11 rounded-full club-btn-primary text-sm font-semibold cursor-pointer"
                 >
                   {isSubmitting ? "Sending request..." : "Send booking request"}
                 </button>

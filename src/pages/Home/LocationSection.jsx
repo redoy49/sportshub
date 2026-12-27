@@ -218,14 +218,14 @@ const LocationSection = () => {
                 href="https://maps.google.com/?q=23.9322,90.7151"
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl club-btn-primary text-sm font-semibold"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-full club-btn-primary text-sm font-semibold"
               >
                 Get directions
                 <ExternalLink className="w-4 h-4" />
               </a>
               <a
                 href={`tel:${PHONE.replace(/\s+/g, "")}`}
-                className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-base-300 bg-white text-sm font-semibold text-base-content hover:border-primary/50 hover:text-primary transition"
+                className="inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-full border border-base-300 bg-white text-sm font-semibold text-base-content hover:border-primary/50 hover:text-primary transition"
               >
                 Call desk
               </a>
