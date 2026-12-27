@@ -1,15 +1,29 @@
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Clock, UserCircle, ArrowRight, Megaphone } from "lucide-react";
+import {
+  CalendarDays,
+  Clock,
+  UserCircle,
+  ArrowRight,
+  Megaphone,
+  CheckCircle2,
+} from "lucide-react";
 import useAuth from "../../../hooks/useAuth";
+import useAxios from "../../../hooks/useAxios";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import useAnnouncements from "../../../hooks/useAnnouncements";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 import fallbackImage from "../../../assets/profileFallback.png";
-import { formatDate, formatDateTime } from "../../../utils/formatters";
+import fallbackCourt from "../../../assets/squash.webp";
+import {
+  formatCurrency,
+  formatDate,
+  formatDateTime,
+} from "../../../utils/formatters";
 
 const UserProfile = () => {
   const { user } = useAuth();
+  const axiosPublic = useAxios();
   const axiosSecure = useAxiosSecure();
 
   const { data: userData = {}, isLoading } = useQuery({
@@ -26,12 +40,27 @@ const UserProfile = () => {
         .data,
   });
 
+  const { data: courts = [] } = useQuery({
+    queryKey: ["courts"],
+    queryFn: async () => {
+      const res = await axiosPublic.get("/courts");
+      return Array.isArray(res.data) ? res.data : [];
+    },
+  });
+
   const { data: announcements = [] } = useAnnouncements();
 
   if (isLoading) return <LoadingSpinner inline />;
 
   const pendingCount = Array.isArray(pending) ? pending.length : 0;
   const latestNotice = Array.isArray(announcements) ? announcements[0] : null;
+  const quickCourts = courts.slice(0, 3);
+
+  const steps = [
+    { label: "Request sent", done: pendingCount > 0 },
+    { label: "Admin approval", done: false },
+    { label: "Member unlocked", done: false },
+  ];
 
   return (
     <div className="space-y-6">
@@ -95,6 +124,42 @@ const UserProfile = () => {
         </div>
       )}
 
+      {/* 3-Step Membership Progress Tracker */}
+      <div className="club-card p-5 sm:p-6">
+        <h2 className="font-display text-sm font-bold text-base-content mb-4">
+          Your next step to Club Member
+        </h2>
+        <div className="grid sm:grid-cols-3 gap-3">
+          {steps.map((step, i) => (
+            <div
+              key={step.label}
+              className={`flex items-center gap-3 p-3 rounded-2xl border ${
+                step.done
+                  ? "bg-club-100/70 border-club-200"
+                  : "bg-base-100 border-base-200"
+              }`}
+            >
+              <div
+                className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 tabular-nums ${
+                  step.done
+                    ? "bg-primary text-white"
+                    : "bg-white border border-base-300 text-ink-muted"
+                }`}
+              >
+                {step.done ? <CheckCircle2 className="w-4 h-4" /> : i + 1}
+              </div>
+              <span
+                className={`text-xs sm:text-sm font-semibold ${
+                  step.done ? "text-primary" : "text-base-content/80"
+                }`}
+              >
+                {step.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Bento Stats */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="club-card-lime p-5 flex items-start justify-between gap-3">
@@ -131,6 +196,51 @@ const UserProfile = () => {
           <UserCircle className="w-5 h-5 text-primary shrink-0" />
         </div>
       </div>
+
+      {/* Quick Pick Courts */}
+      {quickCourts.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-bold text-base-content">
+              Popular courts
+            </h2>
+            <Link
+              to="/courts"
+              className="text-xs font-semibold text-primary hover:underline"
+            >
+              View all courts
+            </Link>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {quickCourts.map((court) => (
+              <Link
+                key={court._id}
+                to={`/courts?type=${encodeURIComponent(court.type || "")}`}
+                className="group club-card club-card-interactive p-3.5 flex items-center gap-3.5 min-w-0"
+              >
+                <img
+                  src={court.image || fallbackCourt}
+                  alt={court.name || court.type}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = fallbackCourt;
+                  }}
+                  className="w-16 h-16 rounded-xl object-cover border border-base-300 shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-base-content truncate group-hover:text-primary transition">
+                    {court.name || court.type}
+                  </p>
+                  <p className="text-xs text-ink-muted">{court.type}</p>
+                  <p className="text-xs font-semibold text-primary tabular-nums mt-0.5">
+                    {formatCurrency(court.price)} / hr
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="grid lg:grid-cols-12 gap-5 items-stretch">
         <div className="lg:col-span-7 club-card p-6">
