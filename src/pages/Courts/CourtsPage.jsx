@@ -16,7 +16,7 @@ import PageHeader from "../../components/shared/PageHeader";
 import BookingCalendar from "../../components/shared/BookingCalendar";
 import badmintonPhoto from "../../assets/badminton.jpg";
 import tennisPhoto from "../../assets/tennis2.jpg";
-import basketballPhoto from "../../assets/basketball.jpg";
+import basketballPhoto from "../../assets/basketball.webp";
 import squashPhoto from "../../assets/squash.webp";
 
 const COURTS_PER_PAGE = 8;

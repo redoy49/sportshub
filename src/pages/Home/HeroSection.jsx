@@ -8,8 +8,8 @@ import "swiper/css/effect-cards";
 
 import badminton from "../../assets/badminton.jpg";
 import badminton2 from "../../assets/badminton2.jpg";
-import basketball from "../../assets/basketball.jpg";
-import tennis from "../../assets/tennis.png";
+import basketball from "../../assets/basketball.webp";
+import tennis from "../../assets/tennis.webp";
 import tennis2 from "../../assets/tennis2.jpg";
 
 const COURT_SLIDES = [
