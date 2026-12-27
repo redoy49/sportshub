@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
@@ -38,6 +38,13 @@ const BookingCalendar = ({ value, onChange }) => {
   const selectedDate = parseISO(value);
   const [viewYear, setViewYear] = useState(selectedDate.getFullYear());
   const [viewMonth, setViewMonth] = useState(selectedDate.getMonth());
+
+  // Sync visible month whenever the selected value changes externally (e.g. Reset)
+  useEffect(() => {
+    const next = parseISO(value);
+    setViewYear(next.getFullYear());
+    setViewMonth(next.getMonth());
+  }, [value]);
 
   const isCurrentMonth =
     viewYear === today.getFullYear() && viewMonth === today.getMonth();
