@@ -156,6 +156,61 @@
     background-image: linear-gradient(180deg, #ffffff 0%, #fafcf8 100%);
     box-shadow: var(--shadow-xs, 0 1px 2px 0 rgb(20 28 22 / 0.05));
   }
+
+  /* Sliding pill CTA button (text swaps side with circular arrow on hover) */
+  .nav-swap-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 2.5rem;
+    padding: 0 3rem 0 1.15rem;
+    border-radius: 9999px;
+    background-color: #141c16;
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: var(--shadow-xs, 0 1px 2px 0 rgb(20 28 22 / 0.12));
+    transition: padding 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 220ms ease;
+  }
+
+  .nav-swap-btn:hover,
+  .nav-swap-btn:focus-visible {
+    padding: 0 1.15rem 0 3rem;
+    background-color: #1d2920;
+  }
+
+  .nav-swap-btn__circle {
+    position: absolute;
+    top: 4px;
+    left: calc(100% - 2.25rem);
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    color: #141c16;
+    display: grid;
+    place-items: center;
+    transition: left 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-swap-btn:hover .nav-swap-btn__circle,
+  .nav-swap-btn:focus-visible .nav-swap-btn__circle {
+    left: 4px;
+  }
+
+  .nav-swap-btn__arrow {
+    width: 0.95rem;
+    height: 0.95rem;
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-swap-btn:hover .nav-swap-btn__arrow,
+  .nav-swap-btn:focus-visible .nav-swap-btn__arrow {
+    transform: rotate(45deg);
+  }
 }
 
 .font-outfit {

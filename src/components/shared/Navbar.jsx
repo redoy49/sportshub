@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router";
-import { Menu, LogOut, LayoutDashboard } from "lucide-react";
+import { Menu, LogOut, LayoutDashboard, ArrowUpRight } from "lucide-react";
 import toast from "react-hot-toast";
 import useAuth from "../../hooks/useAuth";
 import fallbackImage from "../../assets/profileFallback.png";
@@ -179,11 +179,11 @@ const Navbar = () => {
               >
                 Sign in
               </Link>
-              <Link
-                to="/courts"
-                className="inline-flex items-center text-sm font-semibold px-4 py-2 rounded-xl club-btn-primary whitespace-nowrap"
-              >
-                Book a Court
+              <Link to="/courts" className="nav-swap-btn">
+                <span>Book a Court</span>
+                <span className="nav-swap-btn__circle" aria-hidden="true">
+                  <ArrowUpRight className="nav-swap-btn__arrow" />
+                </span>
               </Link>
             </>
           )}
