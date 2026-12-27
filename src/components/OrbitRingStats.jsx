@@ -157,7 +157,7 @@ export function OrbitRingStats({
                 aria-valuemax={max}
                 aria-valuenow={Number(g.value || 0)}
                 aria-valuetext={`${displayVal}${g.unit ?? ""}`}
-                style={{ "--ors-v": on ? p : 0, "--i": i }}
+                style={{ "--ors-v": p, "--i": i }}
               >
                 <svg
                   className="ors__orbit"
