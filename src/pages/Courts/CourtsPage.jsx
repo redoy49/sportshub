@@ -13,6 +13,7 @@ import useAuth from "../../hooks/useAuth";
 import useAxios from "../../hooks/useAxios";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
 import PageHeader from "../../components/shared/PageHeader";
+import BookingCalendar from "../../components/shared/BookingCalendar";
 import badmintonPhoto from "../../assets/badminton.jpg";
 import tennisPhoto from "../../assets/tennis2.jpg";
 import basketballPhoto from "../../assets/basketball.jpg";
@@ -496,7 +497,7 @@ const CourtsPage = () => {
         )}
       </div>
 
-      {/* Booking Modal */}
+      {/* Booking Modal — Two-Panel Calendar + Time Slots */}
       {selectedCourt && (
         <dialog
           ref={modalRef}
@@ -504,7 +505,7 @@ const CourtsPage = () => {
           aria-labelledby="booking-modal-title"
           className="modal"
         >
-          <div className="modal-box max-w-md rounded-2xl bg-base-100 border border-base-300 p-6">
+          <div className="modal-box max-w-3xl rounded-3xl bg-base-100 border border-base-300 p-5 sm:p-7">
             <div className="flex items-start justify-between gap-4 mb-5">
               <div className="flex items-center gap-3 min-w-0">
                 <img
@@ -514,15 +515,15 @@ const CourtsPage = () => {
                     e.currentTarget.onerror = null;
                     e.currentTarget.src = getCourtFallback(selectedCourt.type);
                   }}
-                  className="w-14 h-14 rounded-xl object-cover border border-base-300 shrink-0"
+                  className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover border border-base-300 shrink-0"
                 />
                 <div className="min-w-0">
-                  <h1
+                  <h2
                     id="booking-modal-title"
                     className="font-display text-lg sm:text-xl font-bold text-base-content truncate"
                   >
                     {selectedCourt.name || selectedCourt.type}
-                  </h1>
+                  </h2>
                   <p className="text-xs text-ink-muted mt-0.5 tabular-nums">
                     {selectedCourt.type} · ৳{unitPrice.toLocaleString()} / slot
                   </p>
@@ -532,101 +533,111 @@ const CourtsPage = () => {
                 type="button"
                 aria-label="Close booking dialog"
                 onClick={() => modalRef.current?.close()}
-                className="w-8 h-8 rounded-lg border border-base-300 bg-white flex items-center justify-center text-ink-muted hover:text-base-content cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-full border border-base-300 bg-white flex items-center justify-center text-ink-muted hover:text-base-content hover:border-primary/40 transition cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
-              <label className="block space-y-1.5">
-                <span className="text-xs font-semibold text-ink-muted inline-flex items-center gap-1.5">
-                  <CalendarDays className="w-3.5 h-3.5 text-primary" />
-                  Select date
-                </span>
-                <input
-                  type="date"
-                  name="date"
-                  required
-                  min={getTodayISO()}
+              <div className="grid md:grid-cols-[1.08fr_1fr] gap-4 items-stretch">
+                {/* Left: Interactive Calendar */}
+                <BookingCalendar
                   value={bookingDate}
-                  onChange={(e) => setBookingDate(e.target.value)}
-                  className="w-full h-11 px-3.5 rounded-xl border border-base-300 bg-white text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  onChange={setBookingDate}
                 />
-              </label>
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-ink-muted">
-                    Session slots ({slots.length} selected)
-                  </span>
-                  {slots.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setSlots([])}
-                      className="text-xs font-medium text-error hover:underline cursor-pointer"
-                    >
-                      Clear slots
-                    </button>
-                  )}
-                </div>
-                {selectedCourt.availableSlots?.length ? (
-                  <div className="grid grid-cols-2 gap-2">
-                    {selectedCourt.availableSlots.map((slot) => {
-                      const active = slots.includes(slot);
-                      return (
-                        <button
-                          type="button"
-                          key={slot}
-                          aria-pressed={active}
-                          onClick={() => toggleSlot(slot)}
-                          className={`py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium border transition cursor-pointer ${
-                            active
-                              ? "bg-accent text-accent-content border-primary font-semibold"
-                              : "bg-white border-base-300 text-base-content hover:border-primary/50"
-                          }`}
-                        >
-                          {slot}
-                        </button>
-                      );
-                    })}
+                {/* Right: Pick a Time */}
+                <div className="rounded-2xl border border-base-300 bg-white p-4 shadow-xs flex flex-col">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-sm font-semibold text-base-content">
+                      Pick a time
+                    </span>
+                    <span className="text-xs text-ink-muted tabular-nums">
+                      {slots.length} selected
+                    </span>
                   </div>
-                ) : (
-                  <p className="text-xs text-ink-muted border border-dashed border-base-300 rounded-xl p-4 text-center">
-                    No slots configured for this court yet.
+
+                  {selectedCourt.availableSlots?.length ? (
+                    <div className="grid grid-cols-2 gap-2 content-start flex-1 max-h-[260px] overflow-y-auto pr-0.5">
+                      {selectedCourt.availableSlots.map((slot) => {
+                        const active = slots.includes(slot);
+                        return (
+                          <button
+                            type="button"
+                            key={slot}
+                            aria-pressed={active}
+                            onClick={() => toggleSlot(slot)}
+                            className={`h-10 px-2 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer tabular-nums ${
+                              active
+                                ? "bg-primary text-white border-primary font-semibold shadow-xs"
+                                : "bg-white border-base-300 text-base-content hover:border-primary/50 hover:bg-club-100/50"
+                            }`}
+                          >
+                            {slot}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-ink-muted border border-dashed border-base-300 rounded-xl p-6 text-center my-auto">
+                      No slots configured for this court yet.
+                    </p>
+                  )}
+
+                  <p className="text-[11px] text-ink-muted mt-3 pt-2.5 border-t border-base-200">
+                    Request now — pay only after admin approval.
                   </p>
-                )}
+                </div>
               </div>
 
-              <div className="pt-3 border-t border-base-300 space-y-1.5">
-                <div className="flex items-center justify-between text-xs text-ink-muted tabular-nums">
-                  <span>
-                    ৳{unitPrice.toLocaleString()} × {slots.length}{" "}
-                    {slots.length === 1 ? "slot" : "slots"}
-                  </span>
-                  <span>No upfront payment</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-base-content">
-                    Estimated total
-                  </span>
-                  <span className="font-display text-2xl font-bold text-primary tabular-nums">
+              {/* Summary Footer Bar */}
+              <div className="pt-4 border-t border-base-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-0.5 min-w-0">
+                  <p className="text-xs sm:text-sm text-ink-muted">
+                    Booking for{" "}
+                    <span className="font-semibold text-base-content">
+                      {new Date(`${bookingDate}T00:00:00`).toLocaleDateString(
+                        "en-US",
+                        { weekday: "short", month: "short", day: "numeric" }
+                      )}
+                    </span>
+                    {slots.length > 0 && (
+                      <>
+                        {" · "}
+                        <span className="font-semibold text-base-content tabular-nums">
+                          {slots.length} {slots.length === 1 ? "slot" : "slots"}
+                        </span>
+                      </>
+                    )}
+                  </p>
+                  <p className="font-display text-lg font-bold text-primary tabular-nums">
                     ৳{totalPrice.toLocaleString()}
-                  </span>
+                    <span className="text-xs font-normal text-ink-muted ml-1.5">
+                      (৳{unitPrice.toLocaleString()} × {slots.length})
+                    </span>
+                  </p>
                 </div>
-              </div>
 
-              <div className="space-y-2">
-                <button
-                  type="submit"
-                  disabled={isSubmitting || slots.length === 0}
-                  className="w-full h-11 rounded-full club-btn-primary text-sm font-semibold cursor-pointer"
-                >
-                  {isSubmitting ? "Sending request..." : "Send booking request"}
-                </button>
-                <p className="text-[11px] text-center text-ink-muted">
-                  Request now — pay only after admin approval.
-                </p>
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBookingDate(getTodayISO());
+                      setSlots([]);
+                    }}
+                    className="h-10 px-5 rounded-full border border-base-300 bg-white text-sm font-semibold text-base-content hover:border-primary/50 hover:text-primary transition cursor-pointer"
+                  >
+                    Reset
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting || slots.length === 0}
+                    className="h-10 px-6 rounded-full club-btn-primary text-sm font-semibold cursor-pointer disabled:opacity-50"
+                  >
+                    {isSubmitting ? "Sending..." : "Confirm"}
+                  </button>
+                </div>
               </div>
             </form>
           </div>
