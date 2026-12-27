@@ -26,6 +26,8 @@ const HIGHLIGHTS = [
   { icon: ShieldCheck, text: "Secure Stripe checkout" },
 ];
 
+const QUICK_SPORTS = ["Badminton", "Tennis", "Basketball", "Squash"];
+
 const HeroSection = () => {
   const cardRef = useRef(null);
   const rafRef = useRef(null);
@@ -107,6 +109,21 @@ const HeroSection = () => {
             >
               Become a member
             </Link>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="text-xs font-medium text-ink-muted mr-1">
+              Quick jump:
+            </span>
+            {QUICK_SPORTS.map((sport) => (
+              <Link
+                key={sport}
+                to={`/courts?type=${encodeURIComponent(sport)}`}
+                className="px-3 py-1 rounded-full text-xs font-medium bg-white/85 border border-base-300 text-base-content/85 shadow-xs hover:border-primary/60 hover:text-primary hover:bg-club-100/70 transition"
+              >
+                {sport}
+              </Link>
+            ))}
           </div>
 
           <ul className="flex flex-wrap gap-x-6 gap-y-2.5 pt-4 border-t border-base-300/80 text-sm text-ink-muted">
