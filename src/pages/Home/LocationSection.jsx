@@ -24,19 +24,15 @@ const CLUB_CONNECTIONS = [
   },
   {
     start: { lat: 23.9322, lng: 90.7151, label: "Narsingdi" },
-    end: { lat: 25.2048, lng: 55.2708, label: "Dubai" },
+    end: { lat: 30.0444, lng: 31.2357, label: "Cairo" },
   },
   {
     start: { lat: 23.9322, lng: 90.7151, label: "Narsingdi" },
-    end: { lat: 1.3521, lng: 103.8198, label: "Singapore" },
+    end: { lat: 35.6762, lng: 139.6503, label: "Tokyo" },
   },
   {
     start: { lat: 23.9322, lng: 90.7151, label: "Narsingdi" },
-    end: { lat: 28.6139, lng: 77.209, label: "New Delhi" },
-  },
-  {
-    start: { lat: 23.9322, lng: 90.7151, label: "Narsingdi" },
-    end: { lat: 3.139, lng: 101.6869, label: "Kuala Lumpur" },
+    end: { lat: -33.8688, lng: 151.2093, label: "Sydney" },
   },
 ];
 
