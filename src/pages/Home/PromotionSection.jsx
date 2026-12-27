@@ -44,7 +44,7 @@ const PromotionSection = () => {
   return (
     <section
       id="promotions"
-      className="scroll-mt-16 py-14 lg:py-16 bg-[#f2f6ef]/70 border-y border-base-300/70"
+      className="scroll-mt-16 py-14 lg:py-16 bg-base-100"
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
         {/* Header */}
@@ -187,7 +187,7 @@ const PromotionSection = () => {
                   <div className="relative flex items-center">
                     <span
                       aria-hidden="true"
-                      className="w-5 h-5 rounded-full bg-[#f5f8f2] border border-base-300/80 -ml-2.5 shrink-0"
+                      className="w-5 h-5 rounded-full bg-base-100 border border-base-300/80 -ml-2.5 shrink-0"
                     />
                     <div
                       className={`flex-1 border-t border-dashed ${
@@ -196,7 +196,7 @@ const PromotionSection = () => {
                     />
                     <span
                       aria-hidden="true"
-                      className="w-5 h-5 rounded-full bg-[#f5f8f2] border border-base-300/80 -mr-2.5 shrink-0"
+                      className="w-5 h-5 rounded-full bg-base-100 border border-base-300/80 -mr-2.5 shrink-0"
                     />
                   </div>
 

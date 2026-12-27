@@ -11,7 +11,7 @@ const CLUB_STATS = [
 
 const AboutSection = () => {
   return (
-    <section className="relative overflow-hidden bg-white">
+    <section className="relative overflow-hidden bg-base-100">
 
       {/* soft background glow (match hero) */}
       <div

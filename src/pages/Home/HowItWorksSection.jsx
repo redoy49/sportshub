@@ -28,7 +28,7 @@ const STEPS = [
 
 const HowItWorksSection = () => {
   return (
-    <section className="py-14 lg:py-16 bg-base-100 border-b border-base-300/60">
+    <section className="py-14 lg:py-16 bg-base-100">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <SectionTitle
