@@ -26,8 +26,8 @@ const CheckoutForm = () => {
       try {
         const res = await axiosSecure.get(`/bookings/approved/${id}`);
         setBooking(res.data);
-      } catch (error) {
-        toast.error("Failed to load booking", error);
+      } catch {
+        toast.error("Failed to load booking");
       }
     };
 

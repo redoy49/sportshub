@@ -89,7 +89,7 @@ const PendingBookings = () => {
             </thead>
             <tbody>
               {pendingBookings.length > 0 ? (
-                pendingBookings.map((booking, idx) => (
+                pendingBookings.map((booking) => (
                   <tr
                     key={booking._id}
                     className="hover:bg-[#E8F5BD]/30 transition"
@@ -107,7 +107,7 @@ const PendingBookings = () => {
                     <td className="flex gap-2 justify-center py-2">
                       <button
                         onClick={() => handleCancel(booking._id)}
-                        disabled={cancelMutation.isLoading}
+                        disabled={cancelMutation.isPending}
                         className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#84B179] text-white hover:bg-[#6F9F62] transition flex items-center justify-center"
                         title="Cancel Booking"
                       >

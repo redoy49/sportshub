@@ -137,7 +137,7 @@ const ApprovedBookings = () => {
                     {/* Cancel Button */}
                     <button
                       onClick={() => handleCancel(booking._id)}
-                      disabled={cancelMutation.isLoading}
+                      disabled={cancelMutation.isPending}
                       className="px-3 py-1.5 text-xs font-medium rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-100 transition flex items-center justify-center"
                       title="Cancel Booking"
                     >
