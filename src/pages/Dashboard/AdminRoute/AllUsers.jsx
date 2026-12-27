@@ -4,7 +4,7 @@ import { Search, Download } from "lucide-react";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 import BulkActionBar from "../../../components/shared/BulkActionBar";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
-import { formatDate } from "../../../utils/formatters";
+import { formatDate, downloadCSV } from "../../../utils/formatters";
 import fallbackImage from "../../../assets/profileFallback.png";
 
 const AllUsers = () => {
@@ -46,24 +46,17 @@ const AllUsers = () => {
   );
 
   const handleExportCSV = (list = filteredUsers) => {
-    const header = ["Name", "Email", "Role", "Created", "Last login"];
-    const rows = list.map((u) =>
-      [
-        `"${(u.name || "").replaceAll('"', '""')}"`,
-        `"${(u.email || "").replaceAll('"', '""')}"`,
+    downloadCSV(
+      "sportshub-users.csv",
+      ["Name", "Email", "Role", "Created", "Last login"],
+      list.map((u) => [
+        u.name || "",
+        u.email || "",
         u.role || "user",
-        `"${formatDate(u.createdAt)}"`,
-        `"${formatDate(u.lastLogin)}"`,
-      ].join(",")
+        formatDate(u.createdAt),
+        formatDate(u.lastLogin),
+      ])
     );
-    const csv = [header.join(","), ...rows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "sportshub-users.csv";
-    link.click();
-    URL.revokeObjectURL(url);
   };
 
   return (

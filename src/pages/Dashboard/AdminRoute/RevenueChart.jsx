@@ -9,7 +9,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { Download } from "lucide-react";
-import { formatCurrency } from "../../../utils/formatters";
+import { formatCurrency, downloadCSV } from "../../../utils/formatters";
 
 const MONTHS = [
   "Jan",
@@ -40,14 +40,11 @@ const RevenueChart = ({ bookings = [] }) => {
   const hasData = chartData.some((d) => d.revenue > 0);
 
   const handleExportCSV = () => {
-    const rows = ["Month,Revenue", ...chartData.map((d) => `${d.month},${d.revenue}`)];
-    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "sportshub-monthly-revenue.csv";
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadCSV(
+      "sportshub-monthly-revenue.csv",
+      ["Month", "Revenue"],
+      chartData.map((d) => [d.month, d.revenue])
+    );
   };
 
   return (

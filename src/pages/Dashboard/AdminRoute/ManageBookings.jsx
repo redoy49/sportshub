@@ -5,7 +5,7 @@ import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 import BulkActionBar from "../../../components/shared/BulkActionBar";
 import fallbackImage from "../../../assets/profileFallback.png";
-import { formatCurrency, formatDate } from "../../../utils/formatters";
+import { formatCurrency, formatDate, downloadCSV } from "../../../utils/formatters";
 
 const ManageBookings = () => {
   const [search, setSearch] = useState("");
@@ -47,27 +47,22 @@ const ManageBookings = () => {
   });
 
   const handleExportCSV = (list = filteredBookings) => {
-    const header = ["Player", "Email", "Court", "Date", "Slots", "Price", "Status"];
-    const rows = list.map((b) => {
-      const player = userMap.get((b.userEmail || "").toLowerCase());
-      return [
-        `"${(player?.name || "Player").replaceAll('"', '""')}"`,
-        `"${(b.userEmail || "").replaceAll('"', '""')}"`,
-        `"${(b.courtName || "").replaceAll('"', '""')}"`,
-        `"${formatDate(b.date)}"`,
-        `"${(b.slots?.join(", ") || "").replaceAll('"', '""')}"`,
-        Number(b.price || 0),
-        b.status || "confirmed",
-      ].join(",");
-    });
-    const csv = [header.join(","), ...rows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "confirmed-bookings.csv";
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadCSV(
+      "confirmed-bookings.csv",
+      ["Player", "Email", "Court", "Date", "Slots", "Price", "Status"],
+      list.map((b) => {
+        const player = userMap.get((b.userEmail || "").toLowerCase());
+        return [
+          player?.name || "Player",
+          b.userEmail || "",
+          b.courtName || "",
+          formatDate(b.date),
+          b.slots?.join(", ") || "",
+          Number(b.price || 0),
+          b.status || "confirmed",
+        ];
+      })
+    );
   };
 
   const visibleIds = filteredBookings.map((b) => b._id);
