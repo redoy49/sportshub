@@ -189,6 +189,7 @@ export function OrbitRingStats({
                 </svg>
                 <span className="ors__track" aria-hidden="true" />
                 <span className="ors__arc" aria-hidden="true" />
+                <span className="ors__head" aria-hidden="true" />
                 <span className="ors__face" aria-hidden="true">
                   {centre}
                 </span>
