@@ -7,7 +7,7 @@ const BlogSection = () => {
   return (
     <section
       id="blogs"
-      className="relative py-20 lg:py-24 bg-white overflow-hidden"
+      className="scroll-mt-16 relative py-20 lg:py-24 bg-white overflow-hidden"
     >
       {/* background glow */}
       <div

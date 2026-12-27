@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, NavLink, useNavigate } from "react-router";
+import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { Menu, LogOut, LayoutDashboard, ArrowUpRight } from "lucide-react";
 import toast from "react-hot-toast";
 import useAuth from "../../hooks/useAuth";
@@ -9,12 +9,15 @@ import athletedHub from "../../assets/athletesHub.png";
 const NAV_LINKS = [
   { to: "/", label: "Home" },
   { to: "/courts", label: "Courts" },
+  { to: "/#promotions", label: "Promotions", hash: "#promotions" },
+  { to: "/#blogs", label: "Blog", hash: "#blogs" },
   { to: "/support", label: "Support" },
 ];
 
 const Navbar = () => {
   const { user, logoutUser } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -23,6 +26,15 @@ const Navbar = () => {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Scroll smoothly to hash section after navigating to Home
+  useEffect(() => {
+    if (!location.hash) return;
+    const el = document.querySelector(location.hash);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [location.pathname, location.hash]);
 
   const handleLogout = async () => {
     try {
@@ -40,6 +52,16 @@ const Navbar = () => {
         ? "text-primary after:w-full"
         : "text-base-content/75 hover:text-base-content after:w-0 hover:after:w-full"
     } after:absolute after:left-0 after:bottom-0 after:h-[2px] after:bg-primary after:rounded-full after:transition-all after:duration-200`;
+
+  const isNavItemActive = (item) => {
+    if (item.hash) {
+      return location.pathname === "/" && location.hash === item.hash;
+    }
+    if (item.to === "/") {
+      return location.pathname === "/" && !location.hash;
+    }
+    return location.pathname === item.to;
+  };
 
   return (
     <header
@@ -70,8 +92,10 @@ const Navbar = () => {
                   <NavLink
                     to={item.to}
                     end={item.to === "/"}
-                    className={({ isActive }) =>
-                      isActive ? "bg-accent text-accent-content font-semibold" : ""
+                    className={() =>
+                      isNavItemActive(item)
+                        ? "bg-accent text-accent-content font-semibold"
+                        : ""
                     }
                   >
                     {item.label}
@@ -109,7 +133,9 @@ const Navbar = () => {
             {NAV_LINKS.map((item) => (
               <li key={item.to}>
                 <NavLink
-                  className={navItemClass}
+                  className={() =>
+                    navItemClass({ isActive: isNavItemActive(item) })
+                  }
                   to={item.to}
                   end={item.to === "/"}
                 >
