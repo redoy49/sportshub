@@ -14,7 +14,7 @@ const Login = () => {
   const axiosInstance = useAxios();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname || "/";
+  const from = location.state?.from?.pathname || "/dashboard";
 
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmittingSocial, setIsSubmittingSocial] = useState(false);
