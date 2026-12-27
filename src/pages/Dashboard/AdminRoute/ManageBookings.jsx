@@ -3,11 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { Search, Download } from "lucide-react";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import LoadingSpinner from "../../../components/LoadingSpinner";
+import BulkActionBar from "../../../components/shared/BulkActionBar";
 import fallbackImage from "../../../assets/profileFallback.png";
 import { formatCurrency, formatDate } from "../../../utils/formatters";
 
 const ManageBookings = () => {
   const [search, setSearch] = useState("");
+  const [selectedIds, setSelectedIds] = useState([]);
   const axiosSecure = useAxiosSecure();
 
   const { data: bookings = [], isLoading, isError } = useQuery({
@@ -44,9 +46,9 @@ const ManageBookings = () => {
       .includes(q);
   });
 
-  const handleExportCSV = () => {
+  const handleExportCSV = (list = filteredBookings) => {
     const header = ["Player", "Email", "Court", "Date", "Slots", "Price", "Status"];
-    const rows = filteredBookings.map((b) => {
+    const rows = list.map((b) => {
       const player = userMap.get((b.userEmail || "").toLowerCase());
       return [
         `"${(player?.name || "Player").replaceAll('"', '""')}"`,
@@ -67,6 +69,21 @@ const ManageBookings = () => {
     link.click();
     URL.revokeObjectURL(url);
   };
+
+  const visibleIds = filteredBookings.map((b) => b._id);
+  const allVisibleSelected =
+    visibleIds.length > 0 &&
+    visibleIds.every((id) => selectedIds.includes(id));
+
+  const toggleAll = () => setSelectedIds(allVisibleSelected ? [] : visibleIds);
+  const toggleOne = (id) =>
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+
+  const selectedBookings = filteredBookings.filter((b) =>
+    selectedIds.includes(b._id)
+  );
 
   return (
     <div className="space-y-6">
@@ -95,7 +112,7 @@ const ManageBookings = () => {
           </label>
           <button
             type="button"
-            onClick={handleExportCSV}
+            onClick={() => handleExportCSV(filteredBookings)}
             disabled={filteredBookings.length === 0}
             className="h-10 inline-flex items-center justify-center gap-1.5 px-4 rounded-full border border-base-300 bg-white text-xs font-semibold text-base-content hover:border-primary/50 hover:text-primary disabled:opacity-40 cursor-pointer shrink-0"
           >
@@ -104,6 +121,20 @@ const ManageBookings = () => {
           </button>
         </div>
       </div>
+
+      <BulkActionBar
+        count={selectedBookings.length}
+        onClear={() => setSelectedIds([])}
+      >
+        <button
+          type="button"
+          onClick={() => handleExportCSV(selectedBookings)}
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-full club-btn-primary cursor-pointer"
+        >
+          <Download className="w-3.5 h-3.5" />
+          Export selected CSV
+        </button>
+      </BulkActionBar>
 
       {isLoading ? (
         <LoadingSpinner inline />
@@ -125,6 +156,15 @@ const ManageBookings = () => {
           <table className="table w-full">
             <thead className="bg-base-200/80 text-base-content/80 text-xs uppercase tracking-wide sticky top-0 z-10">
               <tr>
+                <th className="w-10">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all confirmed bookings"
+                    checked={allVisibleSelected}
+                    onChange={toggleAll}
+                    className="checkbox checkbox-sm checkbox-primary"
+                  />
+                </th>
                 <th>#</th>
                 <th>Player</th>
                 <th>Court</th>
@@ -139,11 +179,23 @@ const ManageBookings = () => {
                 const player = userMap.get(
                   (booking.userEmail || "").toLowerCase()
                 );
+                const checked = selectedIds.includes(booking._id);
                 return (
                   <tr
                     key={booking._id}
-                    className="hover:bg-club-50/70 transition-colors"
+                    className={`transition-colors ${
+                      checked ? "bg-club-100/50" : "hover:bg-club-50/70"
+                    }`}
                   >
+                    <td>
+                      <input
+                        type="checkbox"
+                        aria-label={`Select booking for ${booking.courtName || booking.userEmail}`}
+                        checked={checked}
+                        onChange={() => toggleOne(booking._id)}
+                        className="checkbox checkbox-sm checkbox-primary"
+                      />
+                    </td>
                     <td className="text-ink-muted tabular-nums">{index + 1}</td>
                     <td className="min-w-[220px]">
                       <div className="flex items-center gap-3">
