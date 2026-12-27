@@ -211,18 +211,18 @@ const ManageCoupons = () => {
                       <button
                         type="button"
                         onClick={() => handleEdit(coupon)}
-                        aria-label={`Edit ${coupon.code}`}
-                        className="p-2 rounded-full club-btn-primary cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full club-btn-primary cursor-pointer"
                       >
                         <Pencil className="w-3.5 h-3.5" />
+                        Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDelete(coupon._id)}
-                        aria-label={`Delete ${coupon.code}`}
-                        className="p-2 rounded-full border border-base-300 bg-white text-error hover:bg-error/10 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full border border-base-300 bg-white text-error hover:bg-error/10 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
+                        Delete
                       </button>
                     </div>
                   </td>

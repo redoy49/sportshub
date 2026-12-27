@@ -243,18 +243,18 @@ const ManageCourts = () => {
                       <button
                         type="button"
                         onClick={() => openEditModal(court)}
-                        aria-label={`Edit ${court.name || court.type}`}
-                        className="p-2 rounded-full club-btn-primary cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full club-btn-primary cursor-pointer"
                       >
                         <Pencil className="w-3.5 h-3.5" />
+                        Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDelete(court._id)}
-                        aria-label={`Delete ${court.name || court.type}`}
-                        className="p-2 rounded-full border border-base-300 bg-white text-error hover:bg-error/10 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full border border-base-300 bg-white text-error hover:bg-error/10 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
+                        Delete
                       </button>
                     </div>
                   </td>
