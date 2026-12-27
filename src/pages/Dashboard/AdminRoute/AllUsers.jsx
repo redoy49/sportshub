@@ -75,8 +75,7 @@ const AllUsers = () => {
             <thead className="bg-base-200/80 text-base-content/80 text-xs uppercase tracking-wide sticky top-0 z-10">
               <tr>
                 <th>#</th>
-                <th>Name</th>
-                <th>Email</th>
+                <th>User</th>
                 <th>Role</th>
                 <th>Created</th>
                 <th>Last login</th>
@@ -86,7 +85,7 @@ const AllUsers = () => {
               {filteredUsers.map((user, index) => (
                 <tr key={user._id} className="hover:bg-club-50/70 transition-colors">
                   <td className="text-ink-muted tabular-nums">{index + 1}</td>
-                  <td className="font-medium text-base-content whitespace-nowrap">
+                  <td className="min-w-[220px]">
                     <div className="flex items-center gap-3">
                       <img
                         src={user.image || user.photoURL || fallbackImage}
@@ -96,13 +95,17 @@ const AllUsers = () => {
                           e.currentTarget.onerror = null;
                           e.currentTarget.src = fallbackImage;
                         }}
-                        className="w-8 h-8 rounded-full object-cover border border-base-300 bg-base-200 shrink-0"
+                        className="w-9 h-9 rounded-full object-cover border border-base-300 bg-base-200 shrink-0"
                       />
-                      <span>{user.name || "—"}</span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-base-content truncate">
+                          {user.name || "—"}
+                        </p>
+                        <p className="text-xs text-ink-muted break-all">
+                          {user.email || "—"}
+                        </p>
+                      </div>
                     </div>
-                  </td>
-                  <td className="text-ink-muted break-all min-w-[200px]">
-                    {user.email || "—"}
                   </td>
                   <td>
                     <span

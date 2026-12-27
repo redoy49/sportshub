@@ -108,8 +108,7 @@ const ManageMembers = () => {
             <thead className="bg-base-200/80 text-base-content/80 text-xs uppercase tracking-wide sticky top-0 z-10">
               <tr>
                 <th>#</th>
-                <th>Name</th>
-                <th>Email</th>
+                <th>Member</th>
                 <th>Joined</th>
                 <th className="text-center">Action</th>
               </tr>
@@ -118,7 +117,7 @@ const ManageMembers = () => {
               {filteredMembers.map((member, index) => (
                 <tr key={member._id} className="hover:bg-club-50/70 transition-colors">
                   <td className="text-ink-muted tabular-nums">{index + 1}</td>
-                  <td className="font-medium text-base-content whitespace-nowrap">
+                  <td className="min-w-[220px]">
                     <div className="flex items-center gap-3">
                       <img
                         src={member.image || member.photoURL || fallbackImage}
@@ -128,13 +127,17 @@ const ManageMembers = () => {
                           e.currentTarget.onerror = null;
                           e.currentTarget.src = fallbackImage;
                         }}
-                        className="w-8 h-8 rounded-full object-cover border border-base-300 bg-base-200 shrink-0"
+                        className="w-9 h-9 rounded-full object-cover border border-base-300 bg-base-200 shrink-0"
                       />
-                      <span>{member.name || "—"}</span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-base-content truncate">
+                          {member.name || "—"}
+                        </p>
+                        <p className="text-xs text-ink-muted break-all">
+                          {member.email || "—"}
+                        </p>
+                      </div>
                     </div>
-                  </td>
-                  <td className="text-ink-muted break-all min-w-[200px]">
-                    {member.email || "—"}
                   </td>
                   <td className="text-ink-muted text-sm tabular-nums whitespace-nowrap">
                     {formatDate(member.createdAt)}
