@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   Search,
@@ -34,10 +34,25 @@ const CourtsPage = () => {
   const [bookingDate, setBookingDate] = useState(getTodayISO);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [typeFilter, setTypeFilter] = useState("All");
-  const [sortBy, setSortBy] = useState("default");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const search = searchParams.get("search") || "";
+  const typeFilter = searchParams.get("type") || "All";
+  const sortBy = searchParams.get("sort") || "default";
+  const currentPage = Math.max(1, Number(searchParams.get("page")) || 1);
+
+  const updateParams = (updates) => {
+    const next = new URLSearchParams(searchParams);
+    for (const [key, value] of Object.entries(updates)) {
+      const isDefault =
+        !value ||
+        (key === "type" && value === "All") ||
+        (key === "sort" && value === "default") ||
+        (key === "page" && Number(value) <= 1);
+      if (isDefault) next.delete(key);
+      else next.set(key, String(value));
+    }
+    setSearchParams(next, { replace: true });
+  };
 
   const modalRef = useRef(null);
   const { user } = useAuth();
@@ -190,10 +205,7 @@ const CourtsPage = () => {
   };
 
   const clearFilters = () => {
-    setSearch("");
-    setTypeFilter("All");
-    setSortBy("default");
-    setCurrentPage(1);
+    setSearchParams({}, { replace: true });
   };
 
   const unitPrice = Number(selectedCourt?.price || 0);
@@ -228,10 +240,9 @@ const CourtsPage = () => {
               type="search"
               placeholder="Search courts..."
               value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setCurrentPage(1);
-              }}
+              onChange={(e) =>
+                updateParams({ search: e.target.value, page: 1 })
+              }
               className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-base-300 bg-white text-sm shadow-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </label>
@@ -241,7 +252,7 @@ const CourtsPage = () => {
             <select
               aria-label="Sort courts"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
+              onChange={(e) => updateParams({ sort: e.target.value, page: 1 })}
               className="h-10 px-3 rounded-xl border border-base-300 bg-white text-sm text-base-content shadow-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
             >
               <option value="default">Sort: Featured</option>
@@ -258,10 +269,7 @@ const CourtsPage = () => {
                   <button
                     key={label}
                     type="button"
-                    onClick={() => {
-                      setTypeFilter(label);
-                      setCurrentPage(1);
-                    }}
+                    onClick={() => updateParams({ type: label, page: 1 })}
                     className={`h-9 px-3.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer inline-flex items-center gap-1.5 ${
                       active
                         ? "bg-neutral text-white border-neutral shadow-xs"
@@ -475,7 +483,7 @@ const CourtsPage = () => {
                 <button
                   key={page}
                   type="button"
-                  onClick={() => setCurrentPage(page)}
+                  onClick={() => updateParams({ page })}
                   aria-current={safePage === page ? "page" : undefined}
                   className={`w-10 h-10 rounded-xl text-sm font-semibold tabular-nums transition cursor-pointer ${
                     safePage === page
