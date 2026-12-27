@@ -229,38 +229,11 @@ const CourtsPage = () => {
       />
 
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-10 space-y-8">
-        {/* Single-Row Filter Toolbar */}
-        <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-          <label className="relative w-full lg:max-w-xs shrink-0">
-            <span className="sr-only">Search courts</span>
-            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              placeholder="Search courts..."
-              value={search}
-              onChange={(e) =>
-                updateParams({ search: e.target.value, page: 1 })
-              }
-              className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-base-300 bg-white text-sm shadow-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            />
-          </label>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <SlidersHorizontal className="w-4 h-4 text-ink-muted shrink-0" />
-            <select
-              aria-label="Sort courts"
-              value={sortBy}
-              onChange={(e) => updateParams({ sort: e.target.value, page: 1 })}
-              className="h-10 px-3 rounded-xl border border-base-300 bg-white text-sm text-base-content shadow-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
-            >
-              <option value="default">Sort: Featured</option>
-              <option value="price-asc">Price: Low to high</option>
-              <option value="price-desc">Price: High to low</option>
-            </select>
-          </div>
-
-          {sportTypes.length > 1 && (
-            <div className="flex flex-wrap items-center gap-2">
+        {/* Organized Filter Toolbar */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-base-300/80">
+          {/* Left: Sport Category Pills */}
+          {sportTypes.length > 1 ? (
+            <div className="flex flex-wrap items-center gap-1.5 bg-base-200/70 border border-base-300/70 p-1.5 rounded-2xl lg:rounded-full w-fit max-w-full">
               {sportTypes.map(({ label, count }) => {
                 const active = typeFilter === label;
                 return (
@@ -268,10 +241,10 @@ const CourtsPage = () => {
                     key={label}
                     type="button"
                     onClick={() => updateParams({ type: label, page: 1 })}
-                    className={`h-9 px-3.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer inline-flex items-center gap-1.5 ${
+                    className={`h-8 px-3.5 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer inline-flex items-center gap-1.5 ${
                       active
-                        ? "bg-primary text-white border-primary shadow-xs"
-                        : "bg-white text-base-content/80 border-base-300 hover:border-primary/50"
+                        ? "bg-primary text-white shadow-xs"
+                        : "text-base-content/75 hover:text-base-content hover:bg-white/70"
                     }`}
                   >
                     <span>{label}</span>
@@ -280,13 +253,52 @@ const CourtsPage = () => {
                         active ? "text-white/85" : "text-ink-muted"
                       }`}
                     >
-                      ({count})
+                      {count}
                     </span>
                   </button>
                 );
               })}
             </div>
+          ) : (
+            <span className="text-sm font-medium text-ink-muted tabular-nums">
+              Showing {filteredCourts.length}{" "}
+              {filteredCourts.length === 1 ? "court" : "courts"}
+            </span>
           )}
+
+          {/* Right: Search + Sort Controls */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto shrink-0">
+            <label className="relative w-full sm:w-64">
+              <span className="sr-only">Search courts</span>
+              <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                placeholder="Search courts..."
+                value={search}
+                onChange={(e) =>
+                  updateParams({ search: e.target.value, page: 1 })
+                }
+                className="w-full h-10 pl-10 pr-4 rounded-full border border-base-300 bg-white text-sm shadow-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </label>
+
+            <label className="relative w-full sm:w-auto shrink-0">
+              <span className="sr-only">Sort courts</span>
+              <SlidersHorizontal className="w-3.5 h-3.5 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <select
+                aria-label="Sort courts"
+                value={sortBy}
+                onChange={(e) =>
+                  updateParams({ sort: e.target.value, page: 1 })
+                }
+                className="w-full sm:w-auto h-10 pl-9 pr-4 rounded-full border border-base-300 bg-white text-sm text-base-content shadow-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+              >
+                <option value="default">Sort: Featured</option>
+                <option value="price-asc">Price: Low to high</option>
+                <option value="price-desc">Price: High to low</option>
+              </select>
+            </label>
+          </div>
         </div>
 
         {/* Loading Skeleton */}
