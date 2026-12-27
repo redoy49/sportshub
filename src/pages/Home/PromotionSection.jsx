@@ -57,7 +57,7 @@ const PromotionSection = () => {
             {[...Array(4)].map((_, i) => (
               <div
                 key={i}
-                className="h-48 rounded-2xl border border-base-300 bg-white/70 animate-pulse"
+                className="h-48 rounded-2xl border border-base-300 bg-base-300/60 animate-pulse"
               />
             ))}
           </div>

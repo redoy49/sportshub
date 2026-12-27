@@ -5,7 +5,7 @@ import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import LoadingSpinner from "../../../components/LoadingSpinner";
-import fallbackPhoto from "../../../assets/about.avif";
+import fallbackPhoto from "../../../assets/squash.webp";
 import { formatCurrency } from "../../../utils/formatters";
 
 const EMPTY_FORM = { name: "", type: "", price: "", image: "" };

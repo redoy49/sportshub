@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import SectionTitle from "../../components/shared/SectionTitle";
-import fallbackPhoto from "../../assets/about.avif";
+import fallbackPhoto from "../../assets/squash.webp";
 
 const BLOG_POSTS = [
   {

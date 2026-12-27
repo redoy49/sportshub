@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Search, CalendarDays, Clock, X, SlidersHorizontal, ChevronDown } from "lucide-react";
+import { Search, CalendarDays, Clock, X, SlidersHorizontal } from "lucide-react";
 import toast from "react-hot-toast";
 import useAuth from "../../hooks/useAuth";
 import useAxios from "../../hooks/useAxios";
 import useAxiosSecure from "../../hooks/useAxiosSecure";
-import fallbackPhoto from "../../assets/about.avif";
+import fallbackPhoto from "../../assets/squash.webp";
 
 const COURTS_PER_PAGE = 8;
 const getTodayISO = () => new Date().toISOString().split("T")[0];
@@ -210,21 +210,18 @@ const CourtsPage = () => {
             </label>
 
             {/* Sort */}
-            <div className="relative flex items-center gap-2">
+            <div className="flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-ink-muted shrink-0" />
-              <div className="relative">
-                <select
-                  aria-label="Sort courts"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="appearance-none h-11 pl-3.5 pr-9 rounded-xl border border-base-300 bg-white text-sm text-base-content min-w-[180px] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
-                >
-                  <option value="default">Sort: Featured</option>
-                  <option value="price-asc">Price: Low to high</option>
-                  <option value="price-desc">Price: High to low</option>
-                </select>
-                <ChevronDown className="w-4 h-4 text-ink-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
+              <select
+                aria-label="Sort courts"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="h-11 px-3.5 rounded-xl border border-base-300 bg-white text-sm text-base-content min-w-[180px] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+              >
+                <option value="default">Sort: Featured</option>
+                <option value="price-asc">Price: Low to high</option>
+                <option value="price-desc">Price: High to low</option>
+              </select>
             </div>
           </div>
 
