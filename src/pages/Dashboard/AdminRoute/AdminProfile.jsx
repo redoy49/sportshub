@@ -89,17 +89,21 @@ const AdminProfile = () => {
 
       {/* Bento KPI Grid */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="club-card-dark p-5 flex items-start justify-between gap-3">
+        <div
+          className="club-card p-5 flex items-start justify-between gap-3"
+          style={{
+            backgroundImage:
+              "linear-gradient(155deg, #ffffff 0%, #f1f7ec 100%)",
+          }}
+        >
           <div>
-            <p className="text-xs font-medium text-neutral-content/70">
-              Total revenue
-            </p>
-            <p className="font-display text-3xl font-bold text-accent tabular-nums mt-1.5">
+            <p className="text-xs font-medium text-ink-muted">Total revenue</p>
+            <p className="font-display text-3xl font-bold text-primary tabular-nums mt-1.5">
               {loadingBookings ? "…" : formatCurrency(totalRevenue)}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
-            <Wallet className="w-5 h-5 text-accent" />
+          <div className="w-10 h-10 rounded-xl bg-club-100 border border-club-200 flex items-center justify-center shrink-0">
+            <Wallet className="w-5 h-5 text-primary" />
           </div>
         </div>
 
