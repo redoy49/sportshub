@@ -135,41 +135,24 @@ const AdminProfile = () => {
   return (
     <div className="space-y-6">
       {/* Admin Profile Header Card */}
-      <div className="club-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-4 min-w-0">
-          <img
-            src={admin.image || user?.photoURL || fallbackImage}
-            alt={admin.name || "Admin"}
-            className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-base-300 shrink-0"
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = fallbackImage;
-            }}
-          />
-          <div className="min-w-0">
-            <h1 className="font-display text-2xl font-bold text-base-content truncate">
-              {admin.name || "Club Admin"}
-            </h1>
-            <p className="text-sm text-ink-muted truncate">{admin.email}</p>
-            <span className="inline-block mt-2 text-xs font-semibold bg-accent text-accent-content px-2.5 py-0.5 rounded-full">
-              Admin Dashboard
-            </span>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2 shrink-0">
-          <Link
-            to="/dashboard/manage-courts"
-            className="inline-flex items-center px-4 py-2 rounded-full border border-base-300 bg-white text-xs font-semibold text-base-content hover:border-primary/50 transition"
-          >
-            Manage courts
-          </Link>
-          <Link
-            to="/dashboard/manage-bookings-approval"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full club-btn-primary text-xs font-semibold"
-          >
-            Approvals
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+      <div className="club-card p-6 flex items-center gap-4 min-w-0">
+        <img
+          src={admin.image || user?.photoURL || fallbackImage}
+          alt={admin.name || "Admin"}
+          className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border border-base-300 shrink-0"
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = fallbackImage;
+          }}
+        />
+        <div className="min-w-0">
+          <h1 className="font-display text-2xl font-bold text-base-content truncate">
+            {admin.name || "Club Admin"}
+          </h1>
+          <p className="text-sm text-ink-muted truncate">{admin.email}</p>
+          <span className="inline-block mt-2 text-xs font-semibold bg-accent text-accent-content px-2.5 py-0.5 rounded-full">
+            Admin Dashboard
+          </span>
         </div>
       </div>
 
