@@ -6,6 +6,7 @@ import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import LoadingSpinner from "../../../components/LoadingSpinner";
+import BulkActionBar from "../../../components/shared/BulkActionBar";
 
 const ManageCoupons = () => {
   const axiosSecure = useAxiosSecure();
@@ -13,6 +14,8 @@ const ManageCoupons = () => {
   const { register, handleSubmit, reset, setValue } = useForm();
   const [editingCoupon, setEditingCoupon] = useState(null);
   const [copiedCode, setCopiedCode] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [isBulkBusy, setIsBulkBusy] = useState(false);
 
   const { data: coupons = [], isLoading } = useQuery({
     queryKey: ["coupons"],
@@ -44,7 +47,8 @@ const ManageCoupons = () => {
 
   const { mutate: deleteCoupon } = useMutation({
     mutationFn: async (id) => axiosSecure.delete(`/coupons/${id}`),
-    onSuccess: () => {
+    onSuccess: (_res, id) => {
+      setSelectedIds((prev) => prev.filter((item) => item !== id));
       queryClient.invalidateQueries({ queryKey: ["coupons"] });
       Swal.fire("Deleted", "Coupon deleted successfully.", "success");
     },
@@ -94,8 +98,48 @@ const ManageCoupons = () => {
     });
   };
 
+  const visibleIds = coupons.map((c) => c._id);
+  const allVisibleSelected =
+    visibleIds.length > 0 &&
+    visibleIds.every((id) => selectedIds.includes(id));
+
+  const toggleAll = () => setSelectedIds(allVisibleSelected ? [] : visibleIds);
+  const toggleOne = (id) =>
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+
+  const handleBulkDelete = async () => {
+    const result = await Swal.fire({
+      title: `Delete ${selectedIds.length} coupons?`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#bf3b2e",
+      confirmButtonText: "Yes, delete all",
+      cancelButtonText: "Cancel",
+    });
+    if (!result.isConfirmed) return;
+
+    setIsBulkBusy(true);
+    const settled = await Promise.allSettled(
+      selectedIds.map((id) => axiosSecure.delete(`/coupons/${id}`))
+    );
+    const succeeded = settled.filter((r) => r.status === "fulfilled").length;
+    const failed = settled.length - succeeded;
+
+    setSelectedIds([]);
+    setIsBulkBusy(false);
+    queryClient.invalidateQueries({ queryKey: ["coupons"] });
+
+    if (failed === 0) {
+      toast.success(`${succeeded} coupon${succeeded === 1 ? "" : "s"} deleted`);
+    } else {
+      toast.error(`${succeeded} deleted, ${failed} failed`);
+    }
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
         <h1 className="font-display text-2xl font-bold text-base-content">
           Manage coupons
@@ -157,6 +201,21 @@ const ManageCoupons = () => {
         </form>
       </div>
 
+      <BulkActionBar
+        count={selectedIds.length}
+        onClear={() => setSelectedIds([])}
+      >
+        <button
+          type="button"
+          disabled={isBulkBusy}
+          onClick={handleBulkDelete}
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-full border border-base-300 bg-white text-error hover:bg-error/10 cursor-pointer disabled:opacity-50"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+          Delete selected
+        </button>
+      </BulkActionBar>
+
       {/* Table */}
       {isLoading ? (
         <LoadingSpinner inline />
@@ -174,6 +233,15 @@ const ManageCoupons = () => {
           <table className="table w-full">
             <thead className="bg-base-200/80 text-base-content/80 text-xs uppercase tracking-wide sticky top-0 z-10">
               <tr>
+                <th className="w-10">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all coupons"
+                    checked={allVisibleSelected}
+                    onChange={toggleAll}
+                    className="checkbox checkbox-sm checkbox-primary"
+                  />
+                </th>
                 <th>#</th>
                 <th>Code</th>
                 <th>Discount</th>
@@ -182,8 +250,24 @@ const ManageCoupons = () => {
               </tr>
             </thead>
             <tbody>
-              {coupons.map((coupon, idx) => (
-                <tr key={coupon._id} className="hover:bg-club-50/70 transition-colors">
+              {coupons.map((coupon, idx) => {
+                const checked = selectedIds.includes(coupon._id);
+                return (
+                <tr
+                  key={coupon._id}
+                  className={`transition-colors ${
+                    checked ? "bg-club-100/50" : "hover:bg-club-50/70"
+                  }`}
+                >
+                  <td>
+                    <input
+                      type="checkbox"
+                      aria-label={`Select coupon ${coupon.code}`}
+                      checked={checked}
+                      onChange={() => toggleOne(coupon._id)}
+                      className="checkbox checkbox-sm checkbox-primary"
+                    />
+                  </td>
                   <td className="text-ink-muted tabular-nums">{idx + 1}</td>
                   <td>
                     <button
@@ -227,7 +311,8 @@ const ManageCoupons = () => {
                     </div>
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
