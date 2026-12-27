@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Search } from "lucide-react";
+import { Search, Download } from "lucide-react";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import LoadingSpinner from "../../../components/LoadingSpinner";
+import fallbackImage from "../../../assets/profileFallback.png";
 import { formatCurrency, formatDate } from "../../../utils/formatters";
 
 const ManageBookings = () => {
@@ -17,12 +18,55 @@ const ManageBookings = () => {
     },
   });
 
+  const { data: users = [] } = useQuery({
+    queryKey: ["users"],
+    queryFn: async () => {
+      const res = await axiosSecure.get("/users");
+      return Array.isArray(res.data) ? res.data : [];
+    },
+  });
+
+  const userMap = useMemo(() => {
+    const map = new Map();
+    for (const u of users) {
+      if (u.email) map.set(u.email.toLowerCase(), u);
+    }
+    return map;
+  }, [users]);
+
   const q = search.trim().toLowerCase();
-  const filteredBookings = bookings.filter((booking) =>
-    `${booking.courtName || ""} ${booking.userEmail || ""}`
+  const filteredBookings = bookings.filter((booking) => {
+    const player = userMap.get((booking.userEmail || "").toLowerCase());
+    return `${player?.name || ""} ${booking.courtName || ""} ${
+      booking.userEmail || ""
+    }`
       .toLowerCase()
-      .includes(q)
-  );
+      .includes(q);
+  });
+
+  const handleExportCSV = () => {
+    const header = ["Player", "Email", "Court", "Date", "Slots", "Price", "Status"];
+    const rows = filteredBookings.map((b) => {
+      const player = userMap.get((b.userEmail || "").toLowerCase());
+      return [
+        `"${(player?.name || "Player").replaceAll('"', '""')}"`,
+        `"${(b.userEmail || "").replaceAll('"', '""')}"`,
+        `"${(b.courtName || "").replaceAll('"', '""')}"`,
+        `"${formatDate(b.date)}"`,
+        `"${(b.slots?.join(", ") || "").replaceAll('"', '""')}"`,
+        Number(b.price || 0),
+        b.status || "confirmed",
+      ].join(",");
+    });
+    const csv = [header.join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "confirmed-bookings.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-6">
@@ -37,17 +81,28 @@ const ManageBookings = () => {
           </p>
         </div>
 
-        <label className="relative w-full sm:w-72">
-          <span className="sr-only">Search confirmed bookings</span>
-          <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="search"
-            placeholder="Search court or email..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-10 pl-10 pr-4 rounded-full border border-base-300 bg-white text-sm shadow-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
-        </label>
+        <div className="flex flex-col sm:flex-row gap-2.5">
+          <label className="relative w-full sm:w-64">
+            <span className="sr-only">Search confirmed bookings</span>
+            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              placeholder="Search player, court or email..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full h-10 pl-10 pr-4 rounded-full border border-base-300 bg-white text-sm shadow-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={handleExportCSV}
+            disabled={filteredBookings.length === 0}
+            className="h-10 inline-flex items-center justify-center gap-1.5 px-4 rounded-full border border-base-300 bg-white text-xs font-semibold text-base-content hover:border-primary/50 hover:text-primary disabled:opacity-40 cursor-pointer shrink-0"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Export CSV
+          </button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -71,40 +126,69 @@ const ManageBookings = () => {
             <thead className="bg-base-200/80 text-base-content/80 text-xs uppercase tracking-wide sticky top-0 z-10">
               <tr>
                 <th>#</th>
+                <th>Player</th>
                 <th>Court</th>
                 <th>Date</th>
                 <th>Slot</th>
-                <th>Email</th>
                 <th>Price</th>
                 <th>Status</th>
               </tr>
             </thead>
             <tbody>
-              {filteredBookings.map((booking, index) => (
-                <tr key={booking._id} className="hover:bg-club-50/70 transition-colors">
-                  <td className="text-ink-muted tabular-nums">{index + 1}</td>
-                  <td className="font-medium text-base-content whitespace-nowrap">
-                    {booking.courtName || "—"}
-                  </td>
-                  <td className="text-ink-muted text-sm tabular-nums whitespace-nowrap">
-                    {formatDate(booking.date)}
-                  </td>
-                  <td className="text-ink-muted text-sm">
-                    {booking.slots?.join(", ") || "N/A"}
-                  </td>
-                  <td className="text-ink-muted text-sm break-all min-w-[180px]">
-                    {booking.userEmail || "—"}
-                  </td>
-                  <td className="text-primary font-semibold tabular-nums whitespace-nowrap">
-                    {formatCurrency(booking.price)}
-                  </td>
-                  <td>
-                    <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-accent text-accent-content capitalize whitespace-nowrap">
-                      {booking.status || "confirmed"}
-                    </span>
-                  </td>
-                </tr>
-              ))}
+              {filteredBookings.map((booking, index) => {
+                const player = userMap.get(
+                  (booking.userEmail || "").toLowerCase()
+                );
+                return (
+                  <tr
+                    key={booking._id}
+                    className="hover:bg-club-50/70 transition-colors"
+                  >
+                    <td className="text-ink-muted tabular-nums">{index + 1}</td>
+                    <td className="min-w-[220px]">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={
+                            player?.image || player?.photoURL || fallbackImage
+                          }
+                          alt={player?.name || booking.userEmail || "Player"}
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = fallbackImage;
+                          }}
+                          className="w-9 h-9 rounded-full object-cover border border-base-300 bg-base-200 shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-base-content truncate">
+                            {player?.name || "Player"}
+                          </p>
+                          <p className="text-xs text-ink-muted break-all">
+                            {booking.userEmail || "—"}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="font-medium text-base-content whitespace-nowrap">
+                      {booking.courtName || "—"}
+                    </td>
+                    <td className="text-ink-muted text-sm tabular-nums whitespace-nowrap">
+                      {formatDate(booking.date)}
+                    </td>
+                    <td className="text-ink-muted text-sm">
+                      {booking.slots?.join(", ") || "N/A"}
+                    </td>
+                    <td className="text-primary font-semibold tabular-nums whitespace-nowrap">
+                      {formatCurrency(booking.price)}
+                    </td>
+                    <td>
+                      <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-accent text-accent-content capitalize whitespace-nowrap">
+                        {booking.status || "confirmed"}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
