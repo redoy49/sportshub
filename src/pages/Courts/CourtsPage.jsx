@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Search, CalendarDays, Clock, X, SlidersHorizontal } from "lucide-react";
+import {
+  Search,
+  CalendarDays,
+  ArrowRight,
+  X,
+  SlidersHorizontal,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import useAuth from "../../hooks/useAuth";
 import useAxios from "../../hooks/useAxios";
@@ -101,25 +107,32 @@ const CourtsPage = () => {
     });
 
     if (sortBy === "price-asc") {
-      return [...list].sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+      return [...list].sort(
+        (a, b) => Number(a.price || 0) - Number(b.price || 0)
+      );
     }
     if (sortBy === "price-desc") {
-      return [...list].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+      return [...list].sort(
+        (a, b) => Number(b.price || 0) - Number(a.price || 0)
+      );
     }
     return list;
   }, [courts, search, typeFilter, sortBy]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredCourts.length / COURTS_PER_PAGE));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredCourts.length / COURTS_PER_PAGE)
+  );
   const safePage = Math.min(currentPage, totalPages);
   const currentCourts = filteredCourts.slice(
     (safePage - 1) * COURTS_PER_PAGE,
     safePage * COURTS_PER_PAGE
   );
 
-  const handleBookNow = (court) => {
+  const openBooking = (court, preselectedSlot = null) => {
     if (!user) return navigate("/login");
     setSelectedCourt(court);
-    setSlots([]);
+    setSlots(preselectedSlot ? [preselectedSlot] : []);
     setBookingDate(getTodayISO());
     setTimeout(() => modalRef.current?.showModal(), 0);
   };
@@ -168,66 +181,56 @@ const CourtsPage = () => {
   return (
     <section className="min-h-screen bg-base-100 pt-24 pb-20">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
-        {/* Header + Filter Bento Bar */}
-        <div
-          className="rounded-2xl border border-base-300 shadow-xs p-6 sm:p-8 space-y-6"
-          style={{
-            backgroundImage:
-              "linear-gradient(145deg, #ffffff 0%, #f3f7ee 100%)",
-          }}
-        >
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <h1 className="font-display text-3xl sm:text-4xl font-bold text-base-content">
-                Find and reserve a court
-              </h1>
-              <p className="text-sm sm:text-base text-ink-muted mt-1.5 max-w-xl">
-                Filter by sport, compare hourly rates, and send a booking
-                request for any available session slot.
-              </p>
-            </div>
-            <p className="text-sm font-medium text-ink-muted tabular-nums shrink-0">
+        {/* Compact Editorial Header */}
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-base-content">
+              Find and reserve a court
+            </h1>
+            <span className="inline-flex items-center px-3 py-1 rounded-full bg-accent text-accent-content text-xs font-semibold tabular-nums">
               {filteredCourts.length}{" "}
               {filteredCourts.length === 1 ? "court" : "courts"} available
-            </p>
+            </span>
+          </div>
+          <p className="text-sm sm:text-base text-ink-muted max-w-2xl">
+            Browse curated indoor and outdoor courts with live hourly
+            availability.
+          </p>
+        </div>
+
+        {/* Single-Row Filter Toolbar */}
+        <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+          <label className="relative w-full lg:max-w-xs shrink-0">
+            <span className="sr-only">Search courts</span>
+            <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              placeholder="Search courts..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="w-full h-10 pl-10 pr-3.5 rounded-xl border border-base-300 bg-white text-sm shadow-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+          </label>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <SlidersHorizontal className="w-4 h-4 text-ink-muted shrink-0" />
+            <select
+              aria-label="Sort courts"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="h-10 px-3 rounded-xl border border-base-300 bg-white text-sm text-base-content shadow-xs focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
+            >
+              <option value="default">Sort: Featured</option>
+              <option value="price-asc">Price: Low to high</option>
+              <option value="price-desc">Price: High to low</option>
+            </select>
           </div>
 
-          <div className="flex flex-col lg:flex-row gap-3 lg:items-center justify-between pt-4 border-t border-base-300/80">
-            {/* Search */}
-            <label className="relative flex-1 max-w-md">
-              <span className="sr-only">Search courts</span>
-              <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                placeholder="Search by court name or sport..."
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="w-full h-11 pl-10 pr-4 rounded-xl border border-base-300 bg-white text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />
-            </label>
-
-            {/* Sort */}
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-ink-muted shrink-0" />
-              <select
-                aria-label="Sort courts"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="h-11 px-3.5 rounded-xl border border-base-300 bg-white text-sm text-base-content min-w-[180px] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
-              >
-                <option value="default">Sort: Featured</option>
-                <option value="price-asc">Price: Low to high</option>
-                <option value="price-desc">Price: High to low</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Sport Filter Chips */}
           {sportTypes.length > 1 && (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {sportTypes.map((type) => {
                 const active = typeFilter === type;
                 return (
@@ -238,9 +241,9 @@ const CourtsPage = () => {
                       setTypeFilter(type);
                       setCurrentPage(1);
                     }}
-                    className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer ${
+                    className={`h-9 px-3.5 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer ${
                       active
-                        ? "bg-primary text-white border-primary shadow-xs"
+                        ? "bg-neutral text-white border-neutral shadow-xs"
                         : "bg-white text-base-content/80 border-base-300 hover:border-primary/50"
                     }`}
                   >
@@ -258,7 +261,7 @@ const CourtsPage = () => {
             {[...Array(8)].map((_, i) => (
               <div
                 key={i}
-                className="h-80 rounded-2xl border border-base-300 bg-base-200/80 animate-pulse"
+                className="h-[370px] rounded-2xl border border-base-300 bg-base-200/80 animate-pulse"
               />
             ))}
           </div>
@@ -302,16 +305,27 @@ const CourtsPage = () => {
           </div>
         )}
 
-        {/* Court Grid */}
+        {/* Editorial Court Cards Grid */}
         {!isLoading && !isError && currentCourts.length > 0 && (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {currentCourts.map((court) => {
-              const slotCount = court.availableSlots?.length || 0;
+              const availableSlots = Array.isArray(court.availableSlots)
+                ? court.availableSlots
+                : [];
+              const previewSlots = availableSlots.slice(0, 2);
+              const extraSlots = availableSlots.length - previewSlots.length;
+              const hasSlots = availableSlots.length > 0;
+
               return (
                 <article
                   key={court._id}
-                  className="club-card club-card-interactive overflow-hidden flex flex-col group"
+                  className="rounded-2xl border border-base-300 shadow-xs overflow-hidden flex flex-col group transition-all duration-200 hover:border-primary/50 hover:shadow-md"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(180deg, #ffffff 0%, #f8faf5 100%)",
+                  }}
                 >
+                  {/* Edge-to-Edge Photo */}
                   <div className="relative aspect-[4/3] bg-base-200 overflow-hidden">
                     <img
                       src={court.image || fallbackPhoto}
@@ -323,34 +337,97 @@ const CourtsPage = () => {
                       }}
                       className="w-full h-full object-cover group-hover:scale-[1.04] transition duration-300"
                     />
-                    <span className="absolute top-3 left-3 bg-base-100/95 backdrop-blur-xs text-base-content border border-base-300/80 px-2.5 py-1 text-xs rounded-lg font-medium shadow-xs">
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-14"
+                      style={{
+                        backgroundImage:
+                          "linear-gradient(to top, rgb(16 25 19 / 0.25), transparent)",
+                      }}
+                    />
+
+                    {/* Frosted Sport Badge */}
+                    <span className="absolute top-3 left-3 bg-white/85 backdrop-blur-md text-base-content border border-white/60 px-2.5 py-1 text-xs rounded-full font-medium shadow-xs">
                       {court.type}
                     </span>
-                    <span className="absolute bottom-3 right-3 bg-neutral/90 text-accent px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums">
-                      ৳{Number(court.price || 0).toLocaleString()}/hr
+
+                    {/* Honest Availability Pill */}
+                    <span
+                      className={`absolute top-3 right-3 inline-flex items-center gap-1.5 backdrop-blur-md px-2.5 py-1 text-xs rounded-full font-medium shadow-xs border ${
+                        hasSlots
+                          ? "bg-white/90 text-success border-white/60"
+                          : "bg-white/85 text-ink-muted border-white/60"
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          hasSlots ? "bg-success" : "bg-ink-muted/60"
+                        }`}
+                      />
+                      {hasSlots ? "Available today" : "Check schedule"}
                     </span>
                   </div>
 
-                  <div className="p-4 flex-1 flex flex-col justify-between gap-4">
+                  {/* Card Body */}
+                  <div className="p-4 flex-1 flex flex-col gap-3">
                     <div className="min-w-0">
-                      <h2 className="font-display text-lg font-semibold text-base-content truncate">
+                      <h2 className="font-display text-lg font-bold text-base-content truncate leading-snug">
                         {court.name || court.type}
                       </h2>
-                      <p className="text-xs text-ink-muted mt-1 inline-flex items-center gap-1.5 tabular-nums">
-                        <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
-                        {slotCount > 0
-                          ? `${slotCount} ${slotCount === 1 ? "slot" : "slots"} available`
-                          : "Check schedule inside"}
+                      <p className="text-xs text-ink-muted mt-0.5 truncate">
+                        {court.type} court · Hourly booking
                       </p>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleBookNow(court)}
-                      className="w-full py-2.5 rounded-xl club-btn-primary text-sm font-semibold cursor-pointer"
-                    >
-                      Book now
-                    </button>
+                    {/* Direct Slot Preview Pills */}
+                    {hasSlots ? (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {previewSlots.map((slot) => (
+                          <button
+                            key={slot}
+                            type="button"
+                            onClick={() => openBooking(court, slot)}
+                            title={`Reserve ${slot}`}
+                            className="px-2 py-1 rounded-lg text-[11px] font-medium bg-white border border-base-300 text-base-content/85 hover:border-primary hover:bg-club-50 hover:text-primary transition cursor-pointer tabular-nums"
+                          >
+                            {slot}
+                          </button>
+                        ))}
+                        {extraSlots > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => openBooking(court)}
+                            className="px-2 py-1 rounded-lg text-[11px] font-medium bg-base-200/80 text-ink-muted hover:text-primary transition cursor-pointer tabular-nums"
+                          >
+                            +{extraSlots} more
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-ink-muted/80 italic">
+                        Open to view available dates
+                      </p>
+                    )}
+
+                    {/* Aligned Footer Row */}
+                    <div className="mt-auto pt-3 border-t border-base-200 flex items-center justify-between gap-2">
+                      <p className="font-display text-lg font-bold text-base-content tabular-nums leading-none">
+                        ৳{Number(court.price || 0).toLocaleString()}
+                        <span className="font-sans text-xs font-medium text-ink-muted">
+                          {" "}
+                          / hr
+                        </span>
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={() => openBooking(court)}
+                        className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl club-btn-primary text-xs font-semibold cursor-pointer shrink-0"
+                      >
+                        Book
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </article>
               );
