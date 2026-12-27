@@ -15,6 +15,7 @@ const Register = lazy(() => import("../pages/Register/Register"));
 const Forbidden = lazy(() => import("../pages/Forbidden/Forbidden"));
 const Support = lazy(() => import("../pages/Support/Support"));
 const CourtsPage = lazy(() => import("../pages/Courts/CourtsPage"));
+const BlogDetails = lazy(() => import("../pages/Blog/BlogDetails"));
 
 const DashboardHome = lazy(() =>
   import("../pages/Dashboard/DashboardHome/DashboardHome")
@@ -74,6 +75,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: withSuspense(<Home />) },
       { path: "courts", element: withSuspense(<CourtsPage />) },
+      { path: "blogs/:id", element: withSuspense(<BlogDetails />) },
       { path: "support", element: withSuspense(<Support />) },
       { path: "forbidden", element: withSuspense(<Forbidden />) },
     ],
