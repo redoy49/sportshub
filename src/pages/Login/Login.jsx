@@ -27,8 +27,8 @@ const Login = () => {
   } = useForm();
 
   const fillDemoAdmin = () => {
-    setValue("email", "sportshub@gmail.com", { shouldValidate: true });
-    setValue("password", "admin27", { shouldValidate: true });
+    setValue("email", "superadmin@gmail.com", { shouldValidate: true });
+    setValue("password", "superadmin", { shouldValidate: true });
   };
 
   const onSubmit = async (data) => {
@@ -170,8 +170,10 @@ const Login = () => {
 
             <div className="pt-2 flex items-center justify-between gap-2 text-xs text-ink-muted">
               <span className="truncate">
-                Portfolio demo admin:{" "}
-                <strong className="text-base-content">sportshub@gmail.com</strong>
+                Demo Super Admin:{" "}
+                <strong className="text-base-content">
+                  superadmin@gmail.com
+                </strong>
               </span>
               <button
                 type="button"

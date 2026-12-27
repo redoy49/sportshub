@@ -133,7 +133,7 @@ const AdminProfile = () => {
         />
         <div className="min-w-0">
           <h1 className="font-display text-2xl font-bold text-base-content truncate">
-            {admin.name || "Club Admin"}
+            {admin.name || "Super Admin"}
           </h1>
           <p className="text-sm text-ink-muted truncate">{admin.email}</p>
           <span className="inline-block mt-2 text-xs font-semibold bg-accent text-accent-content px-2.5 py-0.5 rounded-full">
