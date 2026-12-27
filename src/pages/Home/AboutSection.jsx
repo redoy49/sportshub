@@ -1,12 +1,11 @@
 import React from "react";
 import about from "../../assets/about.avif";
 import SectionTitle from "../../components/shared/SectionTitle";
-import OrbitRingStats from "../../components/OrbitRingStats";
 
 const CLUB_STATS = [
-  { label: "Years Experience", value: 10, max: 12, unit: "+", orbit: "Years Experience" },
-  { label: "Active Members", value: 500, max: 600, unit: "+", orbit: "Active Members" },
-  { label: "Courts Available", value: 15, max: 20, unit: "+", orbit: "Courts Available" },
+  { value: "10+", label: "Years Experience", mobileLabel: "Years" },
+  { value: "500+", label: "Active Members", mobileLabel: "Members", highlight: true },
+  { value: "15+", label: "Courts Available", mobileLabel: "Courts" },
 ];
 
 const AboutSection = () => {
@@ -75,13 +74,32 @@ const AboutSection = () => {
             united by a passion for sports.
           </p>
 
-          {/* Orbit Ring Stats */}
-          <div className="pt-4">
-            <OrbitRingStats
-              rings={CLUB_STATS}
-              theme="paper"
-              label="Club statistics"
-            />
+          {/* Option 3: Single Rounded Stats Card (always 3-in-a-row on mobile) */}
+          <div className="pt-2">
+            <div className="grid grid-cols-3 bg-white border border-base-300 rounded-2xl py-4 sm:py-5 px-2 sm:px-3 shadow-xs text-center">
+              {CLUB_STATS.map((stat, i) => (
+                <div
+                  key={stat.label}
+                  className={`px-1.5 sm:px-3 ${
+                    i > 0 ? "border-l border-dashed border-base-300" : ""
+                  }`}
+                >
+                  <p
+                    className={`font-display text-2xl sm:text-3xl font-extrabold tabular-nums leading-tight ${
+                      stat.highlight
+                        ? "inline-block bg-accent text-accent-content px-2.5 sm:px-3.5 py-0.5 rounded-full"
+                        : "text-base-content"
+                    }`}
+                  >
+                    {stat.value}
+                  </p>
+                  <p className="text-[11px] sm:text-xs font-medium text-ink-muted mt-1.5">
+                    <span className="sm:hidden">{stat.mobileLabel}</span>
+                    <span className="hidden sm:inline">{stat.label}</span>
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
 
         </div>
