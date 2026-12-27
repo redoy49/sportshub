@@ -55,18 +55,18 @@ const PartnerSection = () => {
                 "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
             }}
           >
-            <Marquee speed={32} pauseOnHover gradient={false}>
+            <Marquee autoFill speed={32} pauseOnHover gradient={false}>
               {PARTNERS.map((partner) => (
                 <div
                   key={partner.name}
-                  className="mx-3 sm:mx-4 px-5 py-3 rounded-2xl bg-white/85 border border-base-300/70 shadow-xs flex items-center justify-center transition hover:border-primary/40 hover:bg-white"
+                  className="mx-3 sm:mx-4 px-5 py-3 rounded-2xl bg-white/90 border border-base-300/70 shadow-xs flex items-center justify-center transition hover:border-primary/40 hover:bg-white"
                 >
                   <img
                     src={partner.url}
                     alt={partner.name}
                     draggable="false"
                     loading="lazy"
-                    className="h-6 sm:h-7 w-auto object-contain grayscale opacity-70 hover:grayscale-0 hover:opacity-100 transition duration-200"
+                    className="h-6 sm:h-7 w-auto object-contain transition duration-200 hover:scale-105"
                   />
                 </div>
               ))}
