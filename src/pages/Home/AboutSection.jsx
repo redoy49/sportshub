@@ -1,6 +1,13 @@
 import React from "react";
 import about from "../../assets/about.avif";
 import SectionTitle from "../../components/shared/SectionTitle";
+import OrbitRingStats from "../../components/OrbitRingStats";
+
+const CLUB_STATS = [
+  { label: "Years Experience", value: 10, max: 12, unit: "+", orbit: "Years Experience" },
+  { label: "Active Members", value: 500, max: 600, unit: "+", orbit: "Active Members" },
+  { label: "Courts Available", value: 15, max: 20, unit: "+", orbit: "Courts Available" },
+];
 
 const AboutSection = () => {
   return (
@@ -68,24 +75,13 @@ const AboutSection = () => {
             united by a passion for sports.
           </p>
 
-          {/* small stats */}
-          <div className="flex gap-10 pt-4">
-
-            <div>
-              <h3 className="text-2xl font-bold text-gray-900">10+</h3>
-              <p className="text-sm text-gray-500">Years Experience</p>
-            </div>
-
-            <div>
-              <h3 className="text-2xl font-bold text-gray-900">500+</h3>
-              <p className="text-sm text-gray-500">Active Members</p>
-            </div>
-
-            <div>
-              <h3 className="text-2xl font-bold text-gray-900">15+</h3>
-              <p className="text-sm text-gray-500">Courts Available</p>
-            </div>
-
+          {/* Orbit Ring Stats */}
+          <div className="pt-4">
+            <OrbitRingStats
+              rings={CLUB_STATS}
+              theme="paper"
+              label="Club statistics"
+            />
           </div>
 
         </div>

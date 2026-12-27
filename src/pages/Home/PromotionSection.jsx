@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Copy, Check, ArrowRight, Tag } from "lucide-react";
 import toast from "react-hot-toast";
 import SectionTitle from "../../components/shared/SectionTitle";
+import OrbitRingStats from "../../components/OrbitRingStats";
 import useAxios from "../../hooks/useAxios";
 
 const PromotionSection = () => {
@@ -111,13 +112,23 @@ const PromotionSection = () => {
                         {isFeatured ? "Featured offer" : "Active promo"}
                       </span>
                     </div>
-                    <p
-                      className={`font-display text-4xl font-bold tabular-nums ${
-                        isFeatured ? "text-accent" : "text-primary"
-                      }`}
-                    >
-                      {discount}% off
-                    </p>
+                    <div className="my-1">
+                      <OrbitRingStats
+                        size="sm"
+                        theme={isFeatured ? "night" : "paper"}
+                        label={`${code} discount`}
+                        rings={[
+                          {
+                            label: "Discount",
+                            value: Math.min(999, Math.max(0, Number(discount) || 0)),
+                            max: 100,
+                            unit: "%",
+                            orbit: "OFFER · SAVE",
+                            showLabel: false,
+                          },
+                        ]}
+                      />
+                    </div>
                     {description && (
                       <p
                         className={`text-sm mt-2 leading-relaxed ${
