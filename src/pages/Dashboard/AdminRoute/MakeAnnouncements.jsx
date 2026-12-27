@@ -101,7 +101,7 @@ const ManageAnnouncements = () => {
                   setEditing(null);
                   reset();
                 }}
-                className="h-11 px-4 rounded-xl border border-base-300 bg-white text-sm font-medium text-ink-muted cursor-pointer"
+                className="h-11 px-5 rounded-full border border-base-300 bg-white text-sm font-medium text-ink-muted hover:text-base-content cursor-pointer"
               >
                 Cancel
               </button>
@@ -109,7 +109,7 @@ const ManageAnnouncements = () => {
             <button
               type="submit"
               disabled={isPending}
-              className="h-11 px-5 rounded-xl club-btn-primary text-sm font-semibold whitespace-nowrap cursor-pointer"
+              className="h-11 px-6 rounded-full club-btn-primary text-sm font-semibold whitespace-nowrap cursor-pointer"
             >
               {editing ? "Update" : "Publish"}
             </button>
@@ -152,7 +152,7 @@ const ManageAnnouncements = () => {
                         type="button"
                         onClick={() => handleEdit(a)}
                         aria-label="Edit announcement"
-                        className="p-2 rounded-lg club-btn-primary cursor-pointer"
+                        className="p-2 rounded-full club-btn-primary cursor-pointer"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -160,7 +160,7 @@ const ManageAnnouncements = () => {
                         type="button"
                         onClick={() => handleDelete(a._id)}
                         aria-label="Delete announcement"
-                        className="p-2 rounded-lg border border-base-300 bg-white text-error hover:bg-error/10 cursor-pointer"
+                        className="p-2 rounded-full border border-base-300 bg-white text-error hover:bg-error/10 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
