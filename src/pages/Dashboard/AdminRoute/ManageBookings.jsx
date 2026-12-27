@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, Download } from "lucide-react";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
-import LoadingSpinner from "../../../components/LoadingSpinner";
+import DashboardSkeleton from "../../../components/shared/DashboardSkeleton";
 import BulkActionBar from "../../../components/shared/BulkActionBar";
 import fallbackImage from "../../../assets/profileFallback.png";
 import { formatCurrency, formatDate, downloadCSV } from "../../../utils/formatters";
@@ -132,7 +132,7 @@ const ManageBookings = () => {
       </BulkActionBar>
 
       {isLoading ? (
-        <LoadingSpinner inline />
+        <DashboardSkeleton rows={5} />
       ) : isError ? (
         <div className="club-card p-8 text-center text-sm text-error">
           Failed to load confirmed bookings.

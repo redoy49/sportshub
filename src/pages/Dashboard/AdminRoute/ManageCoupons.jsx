@@ -5,7 +5,7 @@ import { Pencil, Trash2, Tag, Copy, Check } from "lucide-react";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
-import LoadingSpinner from "../../../components/LoadingSpinner";
+import DashboardSkeleton from "../../../components/shared/DashboardSkeleton";
 import BulkActionBar from "../../../components/shared/BulkActionBar";
 
 const ManageCoupons = () => {
@@ -221,7 +221,7 @@ const ManageCoupons = () => {
 
       {/* Table */}
       {isLoading ? (
-        <LoadingSpinner inline />
+        <DashboardSkeleton rows={4} />
       ) : coupons.length === 0 ? (
         <div className="club-card p-10 text-center text-sm text-ink-muted">
           No coupons found.

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, Download } from "lucide-react";
-import LoadingSpinner from "../../../components/LoadingSpinner";
+import DashboardSkeleton from "../../../components/shared/DashboardSkeleton";
 import BulkActionBar from "../../../components/shared/BulkActionBar";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import { formatDate, downloadCSV } from "../../../utils/formatters";
@@ -111,7 +111,7 @@ const AllUsers = () => {
       </BulkActionBar>
 
       {isLoading ? (
-        <LoadingSpinner inline />
+        <DashboardSkeleton rows={5} />
       ) : isError ? (
         <div className="club-card p-8 text-center text-sm text-error">
           Error: {error.message}

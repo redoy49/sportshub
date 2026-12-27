@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Menu,
   LogOut,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import useAuth from "../../hooks/useAuth";
+import useAxios from "../../hooks/useAxios";
 import useUserRole from "../../hooks/useRole";
 import fallbackImage from "../../assets/profileFallback.png";
 import athletedHub from "../../assets/athletesHub.png";
@@ -28,9 +30,33 @@ const NAV_LINKS = [
 const Navbar = () => {
   const { user, logoutUser } = useAuth();
   const { role } = useUserRole();
+  const axiosPublic = useAxios();
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
+
+  const handlePrefetch = (to) => {
+    if (to === "/courts") {
+      queryClient.prefetchQuery({
+        queryKey: ["courts"],
+        queryFn: async () => {
+          const res = await axiosPublic.get("/courts");
+          return Array.isArray(res.data) ? res.data : [];
+        },
+        staleTime: 30_000,
+      });
+    } else if (to === "/#promotions") {
+      queryClient.prefetchQuery({
+        queryKey: ["public-coupons"],
+        queryFn: async () => {
+          const res = await axiosPublic.get("/coupons");
+          return Array.isArray(res.data) ? res.data : [];
+        },
+        staleTime: 30_000,
+      });
+    }
+  };
 
   const roleLabel =
     role === "admin" ? "Admin" : role === "member" ? "Member" : "Player";
@@ -183,6 +209,8 @@ const Navbar = () => {
             {NAV_LINKS.map((item) => (
               <li key={item.to}>
                 <NavLink
+                  onMouseEnter={() => handlePrefetch(item.to)}
+                  onFocus={() => handlePrefetch(item.to)}
                   className={() =>
                     navItemClass({ isActive: isNavItemActive(item) })
                   }

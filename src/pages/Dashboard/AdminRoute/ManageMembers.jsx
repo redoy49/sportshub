@@ -4,7 +4,7 @@ import { Search, Trash2 } from "lucide-react";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
-import LoadingSpinner from "../../../components/LoadingSpinner";
+import DashboardSkeleton from "../../../components/shared/DashboardSkeleton";
 import BulkActionBar from "../../../components/shared/BulkActionBar";
 import { formatDate } from "../../../utils/formatters";
 import fallbackImage from "../../../assets/profileFallback.png";
@@ -33,17 +33,28 @@ const ManageMembers = () => {
     mutationFn: async (id) => {
       await axiosSecure.delete(`/members/${id}`);
     },
-    onSuccess: (_res, id) => {
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ["members"] });
+      const previous = queryClient.getQueryData(["members"]);
+      queryClient.setQueryData(["members"], (old = []) =>
+        Array.isArray(old) ? old.filter((m) => m._id !== id) : []
+      );
       setSelectedIds((prev) => prev.filter((item) => item !== id));
-      Swal.fire({
-        title: "Deleted",
-        text: "Member has been removed.",
-        icon: "success",
-        confirmButtonColor: "#4f8a4f",
-      });
-      queryClient.invalidateQueries({ queryKey: ["members"] });
+      return { previous };
     },
-    onError: () => toast.error("Failed to delete member"),
+    onError: (_err, _id, ctx) => {
+      if (ctx?.previous) {
+        queryClient.setQueryData(["members"], ctx.previous);
+      }
+      toast.error("Failed to delete member");
+    },
+    onSuccess: () => {
+      toast.success("Member removed");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["members"] });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+    },
   });
 
   const handleDelete = (id) => {
@@ -154,7 +165,7 @@ const ManageMembers = () => {
       </BulkActionBar>
 
       {isLoading ? (
-        <LoadingSpinner inline />
+        <DashboardSkeleton rows={5} />
       ) : isError ? (
         <div className="club-card p-8 text-center text-sm text-error">
           Error: {error.message}

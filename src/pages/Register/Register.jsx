@@ -28,7 +28,7 @@ const Register = () => {
       await registerUserWithEmail(data.email, data.password);
       await updateUserDetails(data.fullName, null);
       await axiosInstance.post("/users", {
-        name: data.fullName || "Unknown",
+        name: data.fullName || "",
         email: data.email,
       });
 
@@ -44,8 +44,9 @@ const Register = () => {
       setIsSubmittingSocial(true);
       const result = await loginWithGoogle();
       await axiosInstance.post("/users", {
-        name: result?.user?.displayName || "Unknown",
+        name: result?.user?.displayName || "",
         email: result?.user?.email,
+        image: result?.user?.photoURL || "",
       });
       toast.success("Signed in with Google");
       navigate("/");

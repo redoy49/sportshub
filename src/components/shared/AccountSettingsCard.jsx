@@ -35,7 +35,10 @@ const AccountSettingsCard = ({ initialName = "" }) => {
     try {
       setSaving(true);
       await updateUserDetails(trimmed, user?.photoURL || null);
-      await axiosSecure.patch("/users/me", { name: trimmed });
+      await axiosSecure.patch("/users/me", {
+        name: trimmed,
+        image: user?.photoURL || "",
+      });
       if (user?.email) {
         queryClient.invalidateQueries({ queryKey: ["user", user.email] });
         queryClient.invalidateQueries({ queryKey: ["member", user.email] });

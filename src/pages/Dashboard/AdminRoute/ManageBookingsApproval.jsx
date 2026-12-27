@@ -4,7 +4,7 @@ import { Check, X, Search } from "lucide-react";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
-import LoadingSpinner from "../../../components/LoadingSpinner";
+import DashboardSkeleton from "../../../components/shared/DashboardSkeleton";
 import BulkActionBar from "../../../components/shared/BulkActionBar";
 import fallbackImage from "../../../assets/profileFallback.png";
 import { formatCurrency, formatDate } from "../../../utils/formatters";
@@ -16,8 +16,14 @@ const ManageBookingsApproval = () => {
   const [selectedIds, setSelectedIds] = useState([]);
   const [isBulkBusy, setIsBulkBusy] = useState(false);
 
-  const { data: bookings = [], isLoading } = useQuery({
+  const {
+    data: bookings = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["pending-bookings"],
+    refetchInterval: 30_000,
     queryFn: async () => {
       const res = await axiosSecure.get("/bookings/pending");
       return Array.isArray(res.data) ? res.data : [];
@@ -42,41 +48,76 @@ const ManageBookingsApproval = () => {
 
   const approveBooking = useMutation({
     mutationFn: async (id) => axiosSecure.patch(`/bookings/approve/${id}`),
-    onSuccess: (_res, id) => {
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ["pending-bookings"] });
+      const previous = queryClient.getQueryData(["pending-bookings"]);
+      queryClient.setQueryData(["pending-bookings"], (old = []) =>
+        Array.isArray(old) ? old.filter((b) => b._id !== id) : []
+      );
       setSelectedIds((prev) => prev.filter((item) => item !== id));
-      Swal.fire({
-        icon: "success",
-        title: "Approved",
-        text: "Booking approved successfully.",
-        timer: 1800,
-        showConfirmButton: false,
-      });
+      return { previous };
+    },
+    onError: (_err, _id, ctx) => {
+      if (ctx?.previous) {
+        queryClient.setQueryData(["pending-bookings"], ctx.previous);
+      }
+      toast.error("Failed to approve booking");
+    },
+    onSuccess: () => {
+      toast.success("Booking approved");
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["pending-bookings"] });
       queryClient.invalidateQueries({ queryKey: ["approved-bookings"] });
       queryClient.invalidateQueries({ queryKey: ["members"] });
       queryClient.invalidateQueries({ queryKey: ["users"] });
     },
-    onError: () => toast.error("Failed to approve booking"),
   });
 
   const rejectBooking = useMutation({
     mutationFn: async (id) => axiosSecure.patch(`/bookings/reject/${id}`),
-    onSuccess: (_res, id) => {
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ["pending-bookings"] });
+      const previous = queryClient.getQueryData(["pending-bookings"]);
+      queryClient.setQueryData(["pending-bookings"], (old = []) =>
+        Array.isArray(old) ? old.filter((b) => b._id !== id) : []
+      );
       setSelectedIds((prev) => prev.filter((item) => item !== id));
-      Swal.fire({
-        icon: "success",
-        title: "Rejected",
-        text: "Booking rejected successfully.",
-        timer: 1800,
-        showConfirmButton: false,
-      });
+      return { previous };
+    },
+    onError: (_err, _id, ctx) => {
+      if (ctx?.previous) {
+        queryClient.setQueryData(["pending-bookings"], ctx.previous);
+      }
+      toast.error("Failed to reject booking");
+    },
+    onSuccess: () => {
+      toast.success("Booking rejected");
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["pending-bookings"] });
       queryClient.invalidateQueries({ queryKey: ["approved-bookings"] });
     },
-    onError: () => toast.error("Failed to reject booking"),
   });
 
-  if (isLoading) return <LoadingSpinner inline />;
+  if (isLoading) return <DashboardSkeleton rows={5} />;
+
+  if (isError) {
+    return (
+      <div className="club-card p-8 text-center space-y-3">
+        <p className="text-sm text-ink-muted">
+          Could not load pending bookings right now.
+        </p>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="px-5 py-2 rounded-full club-btn-primary text-xs font-semibold cursor-pointer"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   const isBusy =
     approveBooking.isPending || rejectBooking.isPending || isBulkBusy;

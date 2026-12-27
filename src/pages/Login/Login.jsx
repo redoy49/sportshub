@@ -37,6 +37,7 @@ const Login = () => {
       await axiosInstance.post("/users", {
         name: cred?.user?.displayName || "",
         email: data.email,
+        image: cred?.user?.photoURL || "",
       });
       toast.success("Welcome back!");
       navigate(from, { replace: true });
@@ -52,6 +53,7 @@ const Login = () => {
       await axiosInstance.post("/users", {
         name: result?.user?.displayName || "",
         email: result?.user?.email,
+        image: result?.user?.photoURL || "",
       });
       toast.success("Signed in with Google");
       navigate(from, { replace: true });
