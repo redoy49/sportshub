@@ -19,6 +19,7 @@ import LoadingSpinner from "../../../components/LoadingSpinner";
 import fallbackImage from "../../../assets/profileFallback.png";
 import { formatCurrency, formatDate } from "../../../utils/formatters";
 import RevenueChart from "./RevenueChart";
+import AdminCharts from "./AdminCharts";
 
 const AdminProfile = () => {
   const { user } = useAuth();
@@ -319,6 +320,9 @@ const AdminProfile = () => {
           )}
         </div>
       </div>
+
+      {/* Row 3.5: Bookings by Court + Peak Hours Charts */}
+      <AdminCharts bookings={safeBookings} />
 
       {/* Row 4: Recent Bookings + Quick Actions */}
       <div className="grid lg:grid-cols-12 gap-5 items-stretch">
