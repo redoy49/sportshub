@@ -3,7 +3,6 @@ import { Link, useParams } from "react-router";
 import { ArrowLeft, ArrowRight, Clock, Calendar, Share2, Check } from "lucide-react";
 import toast from "react-hot-toast";
 import { blogPosts } from "../../data/blogs";
-import PageHeader from "../../components/shared/PageHeader";
 import fallbackPhoto from "../../assets/squash.webp";
 
 const BlogDetails = () => {
@@ -32,13 +31,14 @@ const BlogDetails = () => {
 
   if (!post) {
     return (
-      <section className="pb-24 bg-base-100 min-h-[65vh]">
-        <PageHeader
-          badge="Journal"
-          title="Article not found"
-          subtitle="The blog post you are looking for does not exist or may have moved."
-        />
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-12">
+      <section className="pt-28 pb-24 bg-base-100 min-h-[65vh] flex items-center">
+        <div className="max-w-lg mx-auto px-4 text-center space-y-4">
+          <h1 className="font-display text-3xl font-bold text-base-content">
+            Article not found
+          </h1>
+          <p className="text-sm sm:text-base text-ink-muted">
+            The blog post you are looking for does not exist or may have moved.
+          </p>
           <Link
             to="/"
             className="inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold club-btn-primary"
@@ -52,29 +52,9 @@ const BlogDetails = () => {
   }
 
   return (
-    <article className="pb-20 lg:pb-24 bg-base-100">
-      <PageHeader
-        badge={post.category}
-        title={post.title}
-        subtitle={post.excerpt}
-        image={post.image}
-        imageAlt={post.title}
-        meta={
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
-            <span className="inline-flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-[#dff2b0]" />
-              {post.date}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#dff2b0]" />
-              {post.readTime}
-            </span>
-          </div>
-        }
-      />
-
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-10">
-        {/* Top back navigation */}
+    <article className="pt-24 sm:pt-28 pb-20 lg:pb-24 bg-base-100">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+        {/* Top back navigation (full container width) */}
         <div className="mb-8 flex items-center justify-between gap-4">
           <Link
             to="/#blogs"
@@ -98,10 +78,39 @@ const BlogDetails = () => {
           </button>
         </div>
 
-        {/* Full-width 2-column content layout */}
+        {/* Full-width Header + 2-column content layout */}
         <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-10 xl:gap-14 items-start">
           {/* Main Column */}
           <div className="min-w-0 space-y-8">
+            <header className="space-y-5">
+              <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-ink-muted">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-club-100 text-primary font-semibold">
+                  {post.category}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5" />
+                  {post.date}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5" />
+                  {post.readTime}
+                </span>
+              </div>
+
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-base-content leading-[1.1] tracking-[-0.025em]">
+                {post.title}
+              </h1>
+
+              <p className="text-base sm:text-lg text-ink-muted leading-relaxed max-w-3xl">
+                {post.excerpt}
+              </p>
+
+              <p className="text-xs font-medium text-ink-muted pt-1">
+                By <span className="text-base-content">{post.author}</span>
+              </p>
+            </header>
+
+            {/* Hero image */}
             <div className="aspect-[16/9] w-full overflow-hidden rounded-3xl border border-base-300 bg-base-200 shadow-xs">
               <img
                 src={post.image}
@@ -114,6 +123,7 @@ const BlogDetails = () => {
               />
             </div>
 
+            {/* Article body */}
             <div className="space-y-5 text-[15px] sm:text-base lg:text-[17px] text-base-content/90 leading-[1.85] max-w-[78ch]">
               {post.paragraphs.map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>

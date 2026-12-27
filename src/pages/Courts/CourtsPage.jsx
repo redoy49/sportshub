@@ -219,7 +219,6 @@ const CourtsPage = () => {
         title="Find and reserve"
         accentTitle="your next court"
         subtitle="Browse curated indoor and outdoor courts with live hourly availability."
-        image={badmintonPhoto}
         meta={
           <span className="inline-flex items-center px-3 py-1 rounded-full bg-accent text-accent-content text-xs font-semibold tabular-nums">
             {filteredCourts.length}{" "}

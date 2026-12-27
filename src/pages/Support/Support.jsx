@@ -2,7 +2,6 @@ import { useState } from "react";
 import { ChevronDown, Mail, Phone, Clock, Send, Search } from "lucide-react";
 import toast from "react-hot-toast";
 import PageHeader from "../../components/shared/PageHeader";
-import tennisHeaderPhoto from "../../assets/tennis2.jpg";
 
 const FAQ_DATA = [
   {
@@ -63,7 +62,6 @@ const SupportFAQ = () => {
         title="Questions answered"
         accentTitle="from the club desk"
         subtitle="Clear answers about court bookings, approvals, promo codes, and club hours."
-        image={tennisHeaderPhoto}
         meta={
           <span className="inline-flex items-center px-3 py-1 rounded-full bg-accent text-accent-content text-xs font-semibold tabular-nums">
             {filteredFaqs.length}{" "}
