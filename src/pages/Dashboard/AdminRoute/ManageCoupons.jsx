@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
-import { Pencil, Trash2, Tag } from "lucide-react";
+import { Pencil, Trash2, Tag, Copy, Check } from "lucide-react";
 import Swal from "sweetalert2";
+import toast from "react-hot-toast";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 
@@ -11,6 +12,7 @@ const ManageCoupons = () => {
   const queryClient = useQueryClient();
   const { register, handleSubmit, reset, setValue } = useForm();
   const [editingCoupon, setEditingCoupon] = useState(null);
+  const [copiedCode, setCopiedCode] = useState(null);
 
   const { data: coupons = [], isLoading } = useQuery({
     queryKey: ["coupons"],
@@ -37,6 +39,7 @@ const ManageCoupons = () => {
       reset();
       setEditingCoupon(null);
     },
+    onError: () => toast.error("Failed to save coupon"),
   });
 
   const { mutate: deleteCoupon } = useMutation({
@@ -45,12 +48,15 @@ const ManageCoupons = () => {
       queryClient.invalidateQueries({ queryKey: ["coupons"] });
       Swal.fire("Deleted", "Coupon deleted successfully.", "success");
     },
+    onError: () => toast.error("Failed to delete coupon"),
   });
 
   const onSubmit = (data) => {
+    const description = data.description?.trim();
     saveCoupon({
       code: data.code.trim().toUpperCase(),
       discount: parseInt(data.discount, 10),
+      ...(description ? { description } : {}),
     });
   };
 
@@ -58,6 +64,21 @@ const ManageCoupons = () => {
     setEditingCoupon(coupon);
     setValue("code", coupon.code);
     setValue("discount", coupon.discount);
+    setValue("description", coupon.description || "");
+  };
+
+  const handleCopy = async (code) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(code);
+      toast.success(`Copied ${code}`);
+      setTimeout(
+        () => setCopiedCode((prev) => (prev === code ? null : prev)),
+        2000
+      );
+    } catch {
+      toast.error("Could not copy code");
+    }
   };
 
   const handleDelete = (id) => {
@@ -92,12 +113,12 @@ const ManageCoupons = () => {
         </h2>
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="flex flex-col sm:flex-row gap-3"
+          className="grid sm:grid-cols-[1fr_140px_1.5fr_auto] gap-3"
         >
           <input
             {...register("code", { required: true })}
-            placeholder="Coupon code (e.g. PLAY20)"
-            className="flex-[2] h-11 px-3.5 rounded-xl border border-base-300 bg-white text-sm uppercase focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            placeholder="Code (e.g. PLAY20)"
+            className="h-11 px-3.5 rounded-xl border border-base-300 bg-white text-sm uppercase focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
           <input
             {...register("discount", { required: true, min: 1, max: 100 })}
@@ -105,7 +126,12 @@ const ManageCoupons = () => {
             min={1}
             max={100}
             placeholder="Discount %"
-            className="flex-1 h-11 px-3.5 rounded-xl border border-base-300 bg-white text-sm tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="h-11 px-3.5 rounded-xl border border-base-300 bg-white text-sm tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+          />
+          <input
+            {...register("description")}
+            placeholder="Description (optional, shown on Home)"
+            className="h-11 px-3.5 rounded-xl border border-base-300 bg-white text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
           <div className="flex gap-2">
             {editingCoupon && (
@@ -151,6 +177,7 @@ const ManageCoupons = () => {
                 <th>#</th>
                 <th>Code</th>
                 <th>Discount</th>
+                <th>Description</th>
                 <th className="text-center">Actions</th>
               </tr>
             </thead>
@@ -159,12 +186,25 @@ const ManageCoupons = () => {
                 <tr key={coupon._id} className="hover:bg-club-50/70 transition-colors">
                   <td className="text-ink-muted tabular-nums">{idx + 1}</td>
                   <td>
-                    <span className="font-semibold text-base-content bg-base-200 border border-base-300 px-2.5 py-1 rounded-lg text-xs tracking-wide">
-                      {coupon.code}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(coupon.code)}
+                      className="inline-flex items-center gap-1.5 font-semibold text-base-content bg-base-200 hover:bg-club-100 border border-base-300 px-3 py-1 rounded-full text-xs tracking-wide transition cursor-pointer"
+                      title="Click to copy code"
+                    >
+                      <span className="font-mono">{coupon.code}</span>
+                      {copiedCode === coupon.code ? (
+                        <Check className="w-3.5 h-3.5 text-success" />
+                      ) : (
+                        <Copy className="w-3 h-3 text-ink-muted" />
+                      )}
+                    </button>
                   </td>
-                  <td className="text-primary font-semibold tabular-nums">
+                  <td className="text-primary font-semibold tabular-nums whitespace-nowrap">
                     {coupon.discount}%
+                  </td>
+                  <td className="text-sm text-ink-muted max-w-xs truncate">
+                    {coupon.description || "—"}
                   </td>
                   <td>
                     <div className="flex gap-2 justify-center">
