@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router";
 import { FcGoogle } from "react-icons/fc";
 import { useForm } from "react-hook-form";
-import { Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft, CheckCircle2 } from "lucide-react";
 import toast from "react-hot-toast";
 import useAuth from "../../hooks/useAuth";
 import useAxios from "../../hooks/useAxios";
@@ -160,18 +160,16 @@ const Login = () => {
         </div>
 
         {/* Visual Side Panel */}
-        <div
-          className="hidden md:flex flex-col justify-between p-9 text-neutral-content"
-          style={{
-            backgroundImage:
-              "linear-gradient(155deg, #1b2d20 0%, #111a14 100%)",
-          }}
-        >
-          <div className="space-y-2">
+        <div className="hidden md:flex flex-col justify-between p-9 text-gray-200 bg-[#0f172a] relative overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-green-500/20 blur-[110px]"
+          />
+          <div className="relative z-10 space-y-2">
             <p className="font-display text-2xl font-bold text-white leading-snug">
               Ready for your next rally?
             </p>
-            <p className="text-sm text-neutral-content/75 leading-relaxed">
+            <p className="text-sm text-gray-400 leading-relaxed">
               Manage upcoming bookings, payment history, and club announcements
               from one dashboard.
             </p>
@@ -179,11 +177,18 @@ const Login = () => {
           <img
             src={authIllustration}
             alt="SportsHub illustration"
-            className="w-full max-w-[260px] mx-auto opacity-95"
+            className="relative z-10 w-full max-w-[240px] mx-auto opacity-95"
           />
-          <p className="text-xs text-neutral-content/55">
-            Open daily · 6:00 AM – 11:00 PM
-          </p>
+          <ul className="relative z-10 space-y-2 text-xs text-gray-300">
+            <li className="flex items-center gap-2">
+              <CheckCircle2 className="w-3.5 h-3.5 text-green-400 shrink-0" />
+              Live hourly slot reservations
+            </li>
+            <li className="flex items-center gap-2">
+              <CheckCircle2 className="w-3.5 h-3.5 text-green-400 shrink-0" />
+              Pay only after admin approval
+            </li>
+          </ul>
         </div>
       </div>
     </main>
