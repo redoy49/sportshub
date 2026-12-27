@@ -26,12 +26,12 @@
   --ors-face-bg: #fbfbf9;
   --ors-head-ring: #141c16;
   --ors-flood-ink: #141c16;
-  /* Iconic pastel iridescent gradient (cool blue -> lavender -> peach -> warm sand -> mint) */
-  --ors-g1: #b8d0ff;
-  --ors-g2: #d8c7f7;
-  --ors-g3: #f6c9b8;
-  --ors-g4: #ebd89e;
-  --ors-g5: #8fdcb8;
+  /* SportsHub courtline gradient (deep pine -> olive -> sage -> turf -> lime) */
+  --ors-g1: #355c3a;
+  --ors-g2: #5e8c53;
+  --ors-g3: #8db87f;
+  --ors-g4: #b9df89;
+  --ors-g5: #ddf0a7;
   --ors-size: 138px;
   --ors-num-size: 1.65rem;
   width: 100%;
@@ -43,7 +43,12 @@
   --ors-track: rgb(255 255 255 / 0.14);
   --ors-face-bg: #111a14;
   --ors-head-ring: #111a14;
-  --ors-flood-ink: #111613;
+  --ors-flood-ink: #111a14;
+  --ors-g1: #5e8c53;
+  --ors-g2: #7eb06e;
+  --ors-g3: #a8d483;
+  --ors-g4: #ddf0a7;
+  --ors-g5: #f0f8d1;
 }
 
 .ors--sm {
