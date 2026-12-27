@@ -15,7 +15,7 @@ const createCurvedPath = (start, end) => {
 
 export function WorldMap({
   dots = [],
-  lineColor = "#5e8c53",
+  lineColor = "#4f8a4f",
   dotColor = "#141c1638",
   backgroundColor = "transparent",
   showLabels = true,

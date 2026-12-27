@@ -83,11 +83,11 @@ const RevenueChart = ({ bookings = [] }) => {
             <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
               <defs>
                 <linearGradient id="clubRevenueFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#5e8c53" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="#5e8c53" stopOpacity={0.02} />
+                  <stop offset="5%" stopColor="#4f8a4f" stopOpacity={0.28} />
+                  <stop offset="95%" stopColor="#4f8a4f" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#dfe5d8" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8e2" vertical={false} />
               <XAxis
                 dataKey="month"
                 axisLine={false}
@@ -111,7 +111,7 @@ const RevenueChart = ({ bookings = [] }) => {
               <Area
                 type="monotone"
                 dataKey="revenue"
-                stroke="#5e8c53"
+                stroke="#4f8a4f"
                 strokeWidth={2.5}
                 fill="url(#clubRevenueFill)"
               />

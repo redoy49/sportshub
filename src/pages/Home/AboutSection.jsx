@@ -35,7 +35,7 @@ const AboutSection = () => {
           <div className="relative group">
 
             {/* image glow */}
-            <div className="absolute -inset-3 bg-gradient-to-r from-[#A2CB8B] via-[#C7EABB] to-[#84B179] opacity-30 blur-2xl rounded-3xl"></div>
+            <div className="absolute -inset-3 bg-gradient-to-r from-[#4f8a4f] via-[#8ec16d] to-[#dff2b0] opacity-25 blur-2xl rounded-3xl"></div>
 
             <img
               src={about}
@@ -50,7 +50,7 @@ const AboutSection = () => {
         <div className="flex-1 space-y-6 text-left">
 
           {/* badge */}
-          <span className="inline-block text-sm font-semibold text-[#84B179] bg-[#E8F5BD]/50 px-3 py-1 rounded-full">
+          <span className="inline-block text-sm font-semibold text-primary bg-club-100 px-3 py-1 rounded-full">
             Our Story
           </span>
 
@@ -60,7 +60,7 @@ const AboutSection = () => {
           />
 
           {/* accent line */}
-          <div className="w-16 h-1 rounded-full bg-gradient-to-r from-[#84B179] to-[#A2CB8B]"></div>
+          <div className="w-16 h-1 rounded-full bg-gradient-to-r from-[#4f8a4f] to-[#8ec16d]"></div>
 
           <p className="text-gray-600 leading-relaxed text-sm sm:text-base md:text-lg">
             Since day one, our mission has been to create a welcoming space for

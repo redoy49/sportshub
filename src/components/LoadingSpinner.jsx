@@ -2,7 +2,7 @@ import { ScaleLoader } from "react-spinners";
 
 const LoadingSpinner = ({
   loading = true,
-  color = "#5e8c53",
+  color = "#4f8a4f",
   height = 32,
   width = 4,
   margin = 2,

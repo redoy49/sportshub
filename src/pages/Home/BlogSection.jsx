@@ -79,19 +79,19 @@ const BlogSection = () => {
       <div className="relative z-10 max-w-[1600px] mx-auto px-5 lg:px-8 xl:px-[8%]">
         {/* Section Title */}
         <div className="text-center mb-16">
-          <span className="inline-block text-sm font-semibold text-[#84B179] bg-[#E8F5BD]/50 px-3 py-1 rounded-full">
+          <span className="inline-block text-sm font-semibold text-primary bg-club-100 px-3 py-1 rounded-full">
             Insights &amp; Articles
           </span>
 
-          <h2 className="mt-4 text-3xl sm:text-4xl font-bold text-gray-900">
+          <h2 className="mt-4 text-3xl sm:text-4xl font-bold text-base-content">
             Latest Blogs
           </h2>
 
-          <p className="mt-3 text-gray-600 max-w-xl mx-auto">
+          <p className="mt-3 text-ink-muted max-w-xl mx-auto">
             Insights and tips to help you get the most out of your club.
           </p>
 
-          <div className="mt-4 w-16 h-1 mx-auto rounded-full bg-gradient-to-r from-[#84B179] to-[#A2CB8B]" />
+          <div className="mt-4 w-16 h-1 mx-auto rounded-full bg-gradient-to-r from-[#4f8a4f] to-[#8ec16d]" />
         </div>
 
         {/* Original 4-Column Blog Grid */}
@@ -121,16 +121,16 @@ const BlogSection = () => {
               <div className="mt-5 flex-1 flex flex-col">
                 <p className="text-sm text-gray-500">{post.date}</p>
 
-                <h3 className="mt-2 text-lg font-semibold text-gray-900 leading-snug group-hover:text-[#84B179] transition">
+                <h3 className="mt-2 text-lg font-semibold text-base-content leading-snug group-hover:text-primary transition">
                   {post.title}
                 </h3>
 
-                <p className="mt-2 text-sm text-gray-600 line-clamp-3">
+                <p className="mt-2 text-sm text-ink-muted line-clamp-3">
                   {post.excerpt}
                 </p>
 
                 {/* read more */}
-                <p className="mt-auto pt-4 inline-flex items-center gap-x-1 text-sm font-semibold text-[#84B179]">
+                <p className="mt-auto pt-4 inline-flex items-center gap-x-1 text-sm font-semibold text-primary">
                   Read article
                   <svg
                     className="size-4 transition group-hover:translate-x-1"

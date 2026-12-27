@@ -66,7 +66,7 @@ const LocationSection = () => {
           {/* Dotted World Map + Narsingdi Area Selector */}
           <div className="club-card relative overflow-hidden p-3 sm:p-4 min-h-[340px] lg:min-h-[420px] flex flex-col justify-between">
             <div className="flex-1 relative min-h-[260px]">
-              <WorldMap dots={NARSINGDI_HUB} lineColor="#5e8c53" loop={false} />
+              <WorldMap dots={NARSINGDI_HUB} lineColor="#4f8a4f" loop={false} />
             </div>
 
             {/* Narsingdi Service Areas Bar */}

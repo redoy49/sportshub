@@ -19,10 +19,10 @@ const SOCIAL_LINKS = [
 const Footer = () => {
   return (
     <footer className="relative mt-20 overflow-hidden bg-[#0f172a] text-gray-300">
-      {/* Original Ambient Green Glow */}
+      {/* Ambient Club Pine Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-[-200px] left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-green-500/20 blur-[180px] rounded-full"
+        className="pointer-events-none absolute top-[-200px] left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-[#4f8a4f]/25 blur-[180px] rounded-full"
       />
 
       <div className="relative z-10 border-t border-white/10">
